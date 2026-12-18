@@ -4,13 +4,13 @@ services:
   - type: web
     name: educore-api
     runtime: node
-    # Paid plan is recommended for production: no cold starts, and it allows
-    # the preDeployCommand that creates indexes safely before each deploy.
-    plan: 0.5c-512mb
+    # Free plan for testing/deployment without a card requirement.
+    # It sleeps after inactivity and cannot run preDeployCommand.
+    # For production, change this to 0.5c-512mb or higher.
+    plan: free
     region: singapore
     rootDir: sms_backend
     buildCommand: npm ci --include=dev && npm run build
-    preDeployCommand: npm run db:prepare
     startCommand: npm run start:prod
     healthCheckPath: /health
     maxShutdownDelaySeconds: 60
@@ -27,8 +27,11 @@ services:
           property: connectionString
       - key: DB_SSL
         value: 'true'
+      # First deploy: enter true so the empty database gets its tables.
+      # After the first successful deploy, change this manually to false in
+      # the Render dashboard. Blueprint updates ignore sync:false values.
       - key: DB_SYNCHRONIZE
-        value: 'false'
+        sync: false
       - key: DB_LOGGING
         value: 'false'
       - key: DB_POOL_MAX
@@ -49,10 +52,10 @@ services:
       - key: HTTP_HEADERS_TIMEOUT_MS
         value: '66000'
 
-      # Set these to the real Netlify site URL after the frontend is deployed.
+      # Set this to the real Netlify origin after the frontend is deployed.
+      # The reset flow sends a 6-digit code, not a link, so no frontend URL is
+      # needed by the backend.
       - key: CORS_ORIGIN
-        sync: false
-      - key: FRONTEND_URL
         sync: false
 
       # Generated once by Render on first deploy. Keep the value stable or
@@ -93,6 +96,6 @@ databases:
     databaseName: educore
     user: educore
     region: singapore
-    # Free Postgres expires; keep a paid plan for real school data.
-    plan: 0.5c-1g
-    storageAutoscalingEnabled: true
+    # Free Postgres is suitable only for testing; it has limited lifetime.
+    # For production, change this to 0.5c-1g or higher.
+    plan: free

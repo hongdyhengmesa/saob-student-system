@@ -106,9 +106,10 @@ VITE_API_URL=https://educore-api.onrender.com
 Replace the value with the real Render web service URL. `VITE_*` variables are
 baked into the bundle at build time, so redeploy the frontend after changing it.
 
-After the Netlify site is live, update the backend's `CORS_ORIGIN` and
-`FRONTEND_URL` Render environment variables to the Netlify origin and redeploy
-the API. Password-reset emails use `FRONTEND_URL` to build the reset page URL.
+After the Netlify site is live, update the backend's `CORS_ORIGIN` Render
+environment variable to the Netlify origin and redeploy the API. The backend
+does not need `FRONTEND_URL`: password-reset emails contain a 6-digit code, not
+a link.
 
 ## How it fits together
 

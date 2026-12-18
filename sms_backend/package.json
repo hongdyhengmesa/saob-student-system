@@ -23,6 +23,7 @@
     "db:logs": "docker compose logs -f postgres",
     "db:reset": "docker compose down -v && docker compose up -d",
     "db:prepare": "npm run schema:bootstrap && npm run migrate:indexes",
+    "env:check": "node scripts/check-env.js",
     "schema:bootstrap": "node scripts/bootstrap-schema.js",
     "migrate:indexes": "node scripts/apply-migrations.js"
   },
