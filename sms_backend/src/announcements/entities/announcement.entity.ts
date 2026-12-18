@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -12,6 +13,11 @@ import {
  * unpublished without being deleted.
  */
 @Entity('announcements')
+@Index('idx_announcements_published_pinned', [
+  'is_published',
+  'is_pinned',
+  'created_at',
+])
 export class Announcement {
   @PrimaryGeneratedColumn()
   id!: number;

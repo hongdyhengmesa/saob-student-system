@@ -15,6 +15,33 @@ import {
 import { MaintenanceService } from './maintenance/maintenance.service'
 import { RoleId } from './users/entities/user.entity'
 
+function positiveInt(value: string | undefined, fallback: number): number {
+  const parsed = Number(value)
+  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : fallback
+}
+
+/**
+ * Behind a hosted reverse proxy, throttling must use the forwarded client IP.
+ * Default stays false because trusting X-Forwarded-For from an untrusted
+ * client would let callers bypass rate limits.
+ */
+function trustProxyOption(): number | string[] | false {
+  const raw = (process.env.TRUST_PROXY || '').trim()
+
+  if (!raw || raw === 'false' || raw === '0') return false
+  if (raw === 'true') return 1
+
+  const hops = Number(raw)
+  if (Number.isInteger(hops) && hops > 0) return hops
+
+  const addresses = raw
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean)
+
+  return addresses.length > 0 ? addresses : false
+}
+
 /** Status, health and sign-in stay reachable while maintenance is on. */
 function isExemptPath(req: Request): boolean {
   return (
@@ -58,6 +85,22 @@ function blockRequest(
 async function bootstrap() {
   const app = await NestFactory.create(AppModule)
   const logger = new Logger('Bootstrap')
+
+  const trustProxy = trustProxyOption()
+  if (trustProxy !== false) {
+    app.getHttpAdapter().getInstance().set('trust proxy', trustProxy)
+  }
+
+  // Keep connections warm between requests from the same client/browser.
+  // headersTimeout must stay above keepAliveTimeout so idle sockets are not
+  // closed for the wrong reason.
+  const server = app.getHttpServer()
+  const keepAliveTimeout = positiveInt(process.env.HTTP_KEEP_ALIVE_MS, 65_000)
+  server.keepAliveTimeout = keepAliveTimeout
+  server.headersTimeout = Math.max(
+    positiveInt(process.env.HTTP_HEADERS_TIMEOUT_MS, 66_000),
+    keepAliveTimeout + 1_000,
+  )
 
   const apiPrefix = process.env.API_PREFIX?.trim()
 

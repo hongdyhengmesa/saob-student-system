@@ -338,6 +338,92 @@ keep their own feed and read state; the frontend merges both sources.
 If `DB_SYNCHRONIZE=false` in production, create the `notifications` table and
 its two indexes via your migration process before enabling these routes.
 
+## Deploying to Render + Netlify
+
+The repository root contains `render.yaml` and `netlify.toml`, so both hosts can
+deploy this monorepo without copying files manually.
+
+1. Push the repo to GitHub (`main` is used in the examples below).
+2. In Render, choose **New → Blueprint**, connect the repo, select `main`, and
+   use `render.yaml`. Render creates:
+   - `educore-db` (Postgres, Singapore)
+   - `educore-api` (NestJS web service, Singapore)
+3. Provide the prompted secret values:
+   - `ADMIN_PASSWORD`
+   - `CORS_ORIGIN` and `FRONTEND_URL` (use a temporary `https://example.netlify.app`
+     if the frontend is not deployed yet, then update them after step 4)
+   - all `MAIL_OAUTH_*` values for the Gmail sender
+4. In Netlify, **Add new site → Import an existing project**, select the same
+   repo. `netlify.toml` sets the base to `sms_frontend`, builds with `npm run
+   build`, publishes `dist`, and adds the Vue SPA rewrite. Add this build-time
+   environment variable:
+   ```env
+   VITE_API_URL=https://educore-api.onrender.com
+   ```
+   Use the real Render service URL shown in the dashboard.
+5. Back in Render, set `CORS_ORIGIN` and `FRONTEND_URL` to the real Netlify URL
+   (for example `https://educore-school.netlify.app`) and redeploy the API.
+6. Verify:
+   ```bash
+   curl https://educore-api.onrender.com/health
+   ```
+
+The first Render deploy runs `npm run db:prepare` automatically. It creates the
+initial schema only if the `users` table is missing, then applies
+`migrations/*.sql`. Later deploys skip schema creation and only re-run the
+idempotent index migration. This keeps `DB_SYNCHRONIZE=false` in normal runtime.
+
+For a local/manual database, run:
+
+```bash
+npm run build
+DATABASE_URL='postgresql://...' DB_SSL=false npm run db:prepare
+```
+
+Use a **paid** Render web plan: free services sleep after inactivity, which
+makes the first school request slow, and the pre-deploy command is not available
+on free web services. The checked-in Blueprint uses paid plans; reduce them only
+for short-lived testing.
+
+## Hosting performance checklist
+
+For a hosted deployment, use these settings so the API stays fast under
+concurrent requests:
+
+```env
+NODE_ENV=production
+DB_SYNCHRONIZE=false
+DB_LOGGING=false
+DB_POOL_MAX=10                 # lower for serverless/hosted Postgres limits
+TRUST_PROXY=1                  # only when behind a trusted reverse proxy
+COMPRESS_RESPONSES=true        # disable only if the proxy already compresses
+CORS_ORIGIN=https://your-frontend.example
+FRONTEND_URL=https://your-frontend.example
+```
+
+Production uses `DB_SYNCHRONIZE=false`, so schema/index changes are not applied
+by the web process. After creating the tables, apply the idempotent index
+migration with:
+
+```bash
+npm run migrate:indexes
+# or directly:
+psql "$DATABASE_URL" -f migrations/001-performance-indexes.sql
+```
+
+Render's `preDeployCommand` runs this automatically before each deploy.
+
+The indexes match the entity definitions and cover the hot filters (students,
+scores, notifications, announcements, password reset codes). The API also
+compresses responses over 1 KB, uses a bounded DB connection pool, keeps HTTP
+connections warm, and enables graceful shutdown so deploys do not drop active
+requests.
+
+`TRUST_PROXY` must be `1` (or the proxy IP/chain) when hosted behind a reverse
+proxy; otherwise throttling will see the proxy IP instead of the client. Leave
+it unset when the API is exposed directly, because trusting a spoofed
+`X-Forwarded-For` header would bypass rate limits.
+
 ## Scripts
 
 ```bash
@@ -349,4 +435,6 @@ npm run test        # unit tests
 npm run test:e2e    # e2e tests
 npm run db:up       # start PostgreSQL (Docker)
 npm run db:down     # stop PostgreSQL
+npm run db:prepare  # bootstrap schema if empty, then apply SQL migrations
+npm run migrate:indexes # apply idempotent SQL migrations only
 ```

@@ -60,6 +60,26 @@ function buildDatabaseUrl(): string {
  * escape hatch for self-signed hosted databases. Everything else verifies the
  * certificate chain, which is the safe default.
  */
+function positiveInt(value: string | undefined, fallback: number): number {
+  const parsed = Number(value)
+  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : fallback
+}
+
+/**
+ * Hosted Postgres limits concurrent connections. Keep a bounded pool so a
+ * traffic spike queues briefly instead of exhausting the database.
+ */
+function databasePoolOptions() {
+  return {
+    max: positiveInt(process.env.DB_POOL_MAX, 10),
+    idleTimeoutMillis: positiveInt(process.env.DB_POOL_IDLE_MS, 10_000),
+    connectionTimeoutMillis: positiveInt(
+      process.env.DB_POOL_CONNECT_TIMEOUT_MS,
+      5_000,
+    ),
+  }
+}
+
 function databaseSslOption(): false | { rejectUnauthorized: boolean } {
   const mode = (process.env.DB_SSL ?? 'true').trim().toLowerCase()
 
@@ -94,6 +114,7 @@ function databaseSslOption(): false | { rejectUnauthorized: boolean } {
           process.env.NODE_ENV !== 'production'),
 
       ssl: databaseSslOption(),
+      extra: databasePoolOptions(),
 
       logging: process.env.DB_LOGGING === 'true',
       retryAttempts: 10,

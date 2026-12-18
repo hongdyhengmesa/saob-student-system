@@ -24,7 +24,8 @@ export class PasswordResetToken {
   user!: UserEntity;
 
   // Store only a hash of the token so a database leak does not expose usable
-  // reset links.
+  // reset codes. Indexed because every reset lookup filters on it.
+  @Index('idx_password_reset_token_hash')
   @Column({ type: 'varchar', length: 128 })
   token_hash!: string;
 

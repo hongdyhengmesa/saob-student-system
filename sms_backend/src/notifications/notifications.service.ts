@@ -107,16 +107,18 @@ export class NotificationsService {
       ? { user_id: userId, is_read: false }
       : { user_id: userId };
 
-    const [data, total] = await this.notificationRepository.findAndCount({
-      where,
-      order: { created_at: 'DESC', id: 'DESC' },
-      skip: (page - 1) * limit,
-      take: limit,
-    });
-
-    const unread = await this.notificationRepository.count({
-      where: { user_id: userId, is_read: false },
-    });
+    // Run list + unread count together to cut response latency under load.
+    const [[data, total], unread] = await Promise.all([
+      this.notificationRepository.findAndCount({
+        where,
+        order: { created_at: 'DESC', id: 'DESC' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.notificationRepository.count({
+        where: { user_id: userId, is_read: false },
+      }),
+    ]);
 
     return {
       data,

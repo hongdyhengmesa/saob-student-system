@@ -86,6 +86,30 @@ To target a deployed API instead, set `VITE_API_URL` to that origin (for
 example `https://sms-backend-k8gc.onrender.com`). The deployed backend must be
 running the current code, including the `/auth` endpoints, or login will fail.
 
+## Deploying to Netlify
+
+The root `netlify.toml` already configures this folder:
+
+- Base directory: `sms_frontend`
+- Build command: `npm run build`
+- Publish directory: `dist`
+- Node version: `22`
+- SPA rewrite: all unknown routes serve `/index.html`
+
+When importing the GitHub repo into Netlify, add the build-time environment
+variable:
+
+```env
+VITE_API_URL=https://educore-api.onrender.com
+```
+
+Replace the value with the real Render web service URL. `VITE_*` variables are
+baked into the bundle at build time, so redeploy the frontend after changing it.
+
+After the Netlify site is live, update the backend's `CORS_ORIGIN` and
+`FRONTEND_URL` Render environment variables to the Netlify origin and redeploy
+the API. Password-reset emails use `FRONTEND_URL` to build the reset page URL.
+
 ## How it fits together
 
 - `src/services/api.js` is the single axios instance. It adds the JWT from

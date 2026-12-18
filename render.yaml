@@ -1,0 +1,98 @@
+# Render Blueprint for the EduCore API + Postgres.
+# Deploy from Render Dashboard: New > Blueprint > connect this repo > main > render.yaml.
+services:
+  - type: web
+    name: educore-api
+    runtime: node
+    # Paid plan is recommended for production: no cold starts, and it allows
+    # the preDeployCommand that creates indexes safely before each deploy.
+    plan: 0.5c-512mb
+    region: singapore
+    rootDir: sms_backend
+    buildCommand: npm ci --include=dev && npm run build
+    preDeployCommand: npm run db:prepare
+    startCommand: npm run start:prod
+    healthCheckPath: /health
+    maxShutdownDelaySeconds: 60
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+
+      # Render injects this from the Postgres database below.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: educore-db
+          property: connectionString
+      - key: DB_SSL
+        value: 'true'
+      - key: DB_SYNCHRONIZE
+        value: 'false'
+      - key: DB_LOGGING
+        value: 'false'
+      - key: DB_POOL_MAX
+        value: '10'
+      - key: DB_POOL_IDLE_MS
+        value: '10000'
+      - key: DB_POOL_CONNECT_TIMEOUT_MS
+        value: '5000'
+
+      # Render terminates TLS at its reverse proxy, so throttling needs the
+      # forwarded client IP.
+      - key: TRUST_PROXY
+        value: '1'
+      - key: COMPRESS_RESPONSES
+        value: 'true'
+      - key: HTTP_KEEP_ALIVE_MS
+        value: '65000'
+      - key: HTTP_HEADERS_TIMEOUT_MS
+        value: '66000'
+
+      # Set these to the real Netlify site URL after the frontend is deployed.
+      - key: CORS_ORIGIN
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+
+      # Generated once by Render on first deploy. Keep the value stable or
+      # existing login sessions will be invalidated.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1d
+
+      # Required in production because the users table is seeded on first boot.
+      - key: ADMIN_EMAIL
+        value: admin@gmail.com
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+
+      # Gmail OAuth2 / XOAUTH2 for password reset codes. These are prompted
+      # during the first Blueprint deploy; update them later in the dashboard.
+      - key: MAIL_OAUTH_USER
+        sync: false
+      - key: MAIL_OAUTH_CLIENT_ID
+        sync: false
+      - key: MAIL_OAUTH_CLIENT_SECRET
+        sync: false
+      - key: MAIL_OAUTH_REFRESH_TOKEN
+        sync: false
+      - key: MAIL_APP_NAME
+        value: EduCore SMS
+
+      - key: MAINTENANCE_MODE
+        value: 'false'
+      - key: MAINTENANCE_RETRY_SECONDS
+        value: '300'
+
+databases:
+  - name: educore-db
+    databaseName: educore
+    user: educore
+    region: singapore
+    # Free Postgres expires; keep a paid plan for real school data.
+    plan: 0.5c-1g
+    storageAutoscalingEnabled: true

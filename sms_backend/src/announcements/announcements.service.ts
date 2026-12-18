@@ -84,16 +84,24 @@ export class AnnouncementsService {
   async markAllRead(user: FeedUser) {
     const feed = await this.findFeed(user);
     const unreadIds = feed.filter((a) => !a.is_read).map((a) => a.id);
-    for (const announcement_id of unreadIds) {
-      const exists = await this.readsRepository.findOne({
-        where: { announcement_id, user_id: user.id },
-      });
-      if (!exists) {
-        await this.readsRepository.save(
-          this.readsRepository.create({ announcement_id, user_id: user.id }),
-        );
-      }
+
+    // One bulk insert replaces the previous per-announcement find/save loop.
+    // orIgnore preserves the unique (announcement_id, user_id) constraint.
+    if (unreadIds.length > 0) {
+      await this.readsRepository
+        .createQueryBuilder()
+        .insert()
+        .into(AnnouncementRead)
+        .values(
+          unreadIds.map((announcement_id) => ({
+            announcement_id,
+            user_id: user.id,
+          })),
+        )
+        .orIgnore()
+        .execute();
     }
+
     return { success: true };
   }
 

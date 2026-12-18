@@ -2,6 +2,7 @@ import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
+  Index,
   OneToMany,
 } from 'typeorm'
 
@@ -9,6 +10,9 @@ import { Attendance } from '../../attendance/entities/attendance.entity'
 import { Score } from '../../scores/entities/score.entity'
 
 @Entity('students')
+@Index('idx_students_class_status', ['class_id', 'status'])
+@Index('idx_students_student_code', ['student_code'])
+@Index('idx_students_email', ['email'])
 export class Student {
 
   @PrimaryGeneratedColumn()

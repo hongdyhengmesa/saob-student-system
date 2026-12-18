@@ -1,7 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
+import { getRepositoryToken } from '@nestjs/typeorm';
 import { AuthService } from './auth.service';
 import { UsersService } from '../users/users.service';
+import { MailService } from '../mail/mail.service';
+import { PasswordResetToken } from './entities/password-reset-token.entity';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -23,6 +27,12 @@ describe('AuthService', () => {
         AuthService,
         { provide: JwtService, useValue: jwtService },
         { provide: UsersService, useValue: usersService },
+        { provide: MailService, useValue: { sendMail: jest.fn() } },
+        { provide: ConfigService, useValue: { get: jest.fn() } },
+        {
+          provide: getRepositoryToken(PasswordResetToken),
+          useValue: { update: jest.fn(), save: jest.fn(), findOne: jest.fn() },
+        },
       ],
     }).compile();
 
