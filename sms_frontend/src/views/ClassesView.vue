@@ -484,8 +484,11 @@
         </div>
 
         <div class="flex justify-end gap-3 border-t border-gray-100 bg-gray-50/50 px-5 py-4 md:px-6">
-          <button type="button" class="btn-outline btn" @click="closeModal">Cancel</button>
-          <button type="button" class="btn-primary btn" @click="saveClass">{{ editingId ? 'Update Class' : 'Save Class' }}</button>
+          <button type="button" class="btn-outline btn" :disabled="saving" @click="closeModal">Cancel</button>
+          <button type="button" class="btn-primary btn" :disabled="saving" @click="saveClass">
+            <span v-if="saving" class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+            {{ saving ? 'Saving...' : (editingId ? 'Update Class' : 'Save Class') }}
+          </button>
         </div>
       </div>
     </div>
@@ -637,6 +640,7 @@ const filterGrade = ref('')
 const filterStatus = ref('')
 const sortBy = ref('name')
 const loading = ref(false)
+const saving = ref(false)
 
 // Modal states
 const showModal = ref(false)
@@ -878,6 +882,8 @@ const saveClass = async () => {
     const displayName = form.value.name
 
     const performSave = async () => {
+      if (saving.value) return
+      saving.value = true
       try {
         if (isEditing) {
           await updateClass(Number(savedId), payload)
@@ -895,6 +901,8 @@ const saveClass = async () => {
       } catch (error) {
         console.error('Save Error:', error)
         notifyError('Failed to save class', t('common.errorTitle'))
+      } finally {
+        saving.value = false
       }
     }
 

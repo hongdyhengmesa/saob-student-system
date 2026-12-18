@@ -602,8 +602,10 @@
         </div>
 
         <div class="sticky bottom-0 flex items-center justify-end gap-2 border-t border-gray-100 bg-white/95 px-5 py-4 backdrop-blur">
-          <button class="btn-outline" @click="closeAddModal">Cancel</button>
-          <button v-if="canEdit" class="btn-primary shadow-btn" @click="saveNewStudent">Save student</button>
+          <button class="btn-outline" :disabled="loading" @click="closeAddModal">Cancel</button>
+          <button v-if="canEdit" class="btn-primary shadow-btn" :disabled="loading" @click="saveNewStudent">
+            {{ loading ? 'Saving...' : 'Save student' }}
+          </button>
         </div>
       </div>
     </div>

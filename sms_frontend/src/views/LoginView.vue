@@ -192,6 +192,9 @@
               </svg>
               {{ loading ? t('login.signingIn') : t('login.signIn') }}
             </button>
+            <p v-if="loading && slowConnection" class="slow-hint" role="status" aria-live="polite">
+              {{ t('login.slowConnection') }}
+            </p>
           </form>
 
           <!-- Footer links -->
@@ -249,6 +252,8 @@ const password = ref('')
 const showPassword = ref(false)
 const remember = ref(Boolean(preferences.remembered_email))
 const loading = ref(false)
+const slowConnection = ref(false)
+let slowTimer = null
 const emailError = ref(false)
 const passwordError = ref(false)
 const formRef = ref(null)
@@ -298,6 +303,11 @@ async function submit() {
   }
 
   loading.value = true
+  slowConnection.value = false
+  clearTimeout(slowTimer)
+  slowTimer = setTimeout(() => {
+    if (loading.value) slowConnection.value = true
+  }, 3000)
 
   try {
     const response = await login({
@@ -336,6 +346,8 @@ async function submit() {
     shake()
   } finally {
     loading.value = false
+    slowConnection.value = false
+    clearTimeout(slowTimer)
   }
 }
 
@@ -864,6 +876,14 @@ function shake() {
   margin: 6px 0 0;
   font-size: 12px;
   color: var(--accent-deep);
+}
+
+.slow-hint {
+  margin: -4px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
 }
 
 .remember {

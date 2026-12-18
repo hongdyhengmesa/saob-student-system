@@ -361,8 +361,10 @@
         </div>
 
         <div class="sticky bottom-0 flex items-center justify-end gap-2 border-t border-gray-100 bg-white/95 px-5 py-4 backdrop-blur">
-          <button class="btn-outline" @click="closeModal">Cancel</button>
-          <button class="btn-primary shadow-btn" @click="saveEntry">{{ editingId ? 'Update slot' : 'Save slot' }}</button>
+          <button class="btn-outline" :disabled="saving" @click="closeModal">Cancel</button>
+          <button class="btn-primary shadow-btn" :disabled="saving" @click="saveEntry">
+            {{ saving ? 'Saving...' : (editingId ? 'Update slot' : 'Save slot') }}
+          </button>
         </div>
       </div>
     </div>
@@ -437,6 +439,7 @@ const selectedGrade = ref('')
 const selectedDay = ref(0)
 const search = ref('')
 const loading = ref(false)
+const saving = ref(false)
 const schoolName = ref('EduCore')
 
 const showModal = ref(false)
@@ -726,8 +729,10 @@ const payload = () => ({
 })
 
 const performSave = async () => {
+  if (saving.value) return
   const data = payload()
   const wasEditing = Boolean(editingId.value)
+  saving.value = true
 
   try {
     if (wasEditing) {
@@ -749,6 +754,8 @@ const performSave = async () => {
       error?.response?.data?.message || 'Unable to save this timetable slot.',
       'Save failed',
     )
+  } finally {
+    saving.value = false
   }
 }
 
