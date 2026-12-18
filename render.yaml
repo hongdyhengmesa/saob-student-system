@@ -25,8 +25,11 @@ services:
         fromDatabase:
           name: educore-db
           property: connectionString
+      # Render Postgres uses self-signed certificates on internal connections,
+      # so strict CA verification (DB_SSL=true) fails in node-postgres.
+      # 'unverified' keeps TLS encryption enabled with rejectUnauthorized: false.
       - key: DB_SSL
-        value: 'true'
+        value: unverified
       # First deploy: enter true so the empty database gets its tables.
       # After the first successful deploy, change this manually to false in
       # the Render dashboard. Blueprint updates ignore sync:false values.
@@ -51,6 +54,10 @@ services:
         value: '65000'
       - key: HTTP_HEADERS_TIMEOUT_MS
         value: '66000'
+      # Lesson uploads are buffered in memory and stored in Postgres.
+      # Keep this lower on the Free tier (512 MB RAM / limited Postgres storage).
+      - key: MEDIA_MAX_UPLOAD_MB
+        value: '15'
 
       # Set this to the real Netlify origin after the frontend is deployed.
       # The reset flow sends a 6-digit code, not a link, so no frontend URL is
@@ -73,16 +80,17 @@ services:
       - key: ADMIN_PASSWORD
         sync: false
 
-      # Gmail OAuth2 / XOAUTH2 for password reset codes. These are prompted
-      # during the first Blueprint deploy; update them later in the dashboard.
-      - key: MAIL_OAUTH_USER
-        sync: false
-      - key: MAIL_OAUTH_CLIENT_ID
-        sync: false
-      - key: MAIL_OAUTH_CLIENT_SECRET
-        sync: false
-      - key: MAIL_OAUTH_REFRESH_TOKEN
-        sync: false
+      # Optional: Gmail OAuth2 / XOAUTH2 for password reset emails.
+      # Leave commented out to deploy without email first, or add all 4 keys
+      # later in Render Dashboard -> Environment.
+      # - key: MAIL_OAUTH_USER
+      #   sync: false
+      # - key: MAIL_OAUTH_CLIENT_ID
+      #   sync: false
+      # - key: MAIL_OAUTH_CLIENT_SECRET
+      #   sync: false
+      # - key: MAIL_OAUTH_REFRESH_TOKEN
+      #   sync: false
       - key: MAIL_APP_NAME
         value: EduCore SMS
 

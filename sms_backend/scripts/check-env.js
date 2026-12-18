@@ -144,11 +144,19 @@ function validateDatabase(production) {
       warn('DATABASE_URL is unset; local DB_HOST/DB_PORT/DB_* values will be used')
     }
   } else {
-    if (hasPlaceholder(url) || url.includes('user:password@host')) {
-      error('DATABASE_URL is still a placeholder')
+    if (
+      hasPlaceholder(url) ||
+      url.includes('user:password@host') ||
+      /@base(?::|\/)/i.test(url)
+    ) {
+      error('DATABASE_URL is still a placeholder; use the Render Postgres URL')
     } else if (!/^postgres(?:ql)?:\/\//i.test(url)) {
       error('DATABASE_URL must start with postgresql:// or postgres://')
     }
+  }
+
+  if ((process.env.DB_HOST || '').trim().toLowerCase() === 'base') {
+    error('DB_HOST is "base"; remove it or use the Render DATABASE_URL')
   }
 
   isBooleanLike(process.env.DB_SSL, 'DB_SSL', [
