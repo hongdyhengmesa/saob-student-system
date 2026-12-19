@@ -368,7 +368,9 @@ onMounted(() => {
 /* Sidebar base styles */
 .sidebar {
   position: relative;
-  height: 100vh;
+  height: 100%;
+  min-height: 0;
+  align-self: stretch;
   transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -378,7 +380,9 @@ onMounted(() => {
     position: fixed;
     top: 0;
     left: 0;
-    height: 100vh;
+    bottom: 0;
+    height: 100dvh;
+    max-width: 85vw;
     z-index: 100;
     transform: translateX(-100%);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -386,7 +390,7 @@ onMounted(() => {
   
   .sidebar-mobile {
     transform: translateX(0);
-    width: 280px !important;
+    width: min(280px, 85vw) !important;
   }
 }
 

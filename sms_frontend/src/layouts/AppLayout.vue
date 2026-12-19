@@ -1,5 +1,5 @@
 <template>
-  <div class="app-layout min-h-screen flex bg-gradient-to-br from-gray-50 to-gray-100">
+  <div class="app-layout flex h-full min-h-0 w-full overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
     <!-- Sidebar -->
     <AppSidebar 
       :collapsed="sidebarCollapsed" 
@@ -18,7 +18,7 @@
     </Transition>
 
     <!-- Main Content -->
-    <div class="flex flex-col flex-1 overflow-hidden min-w-0">
+    <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
       <!-- Topbar -->
       <AppTopbar 
         @toggle-sidebar="handleTopbarToggle" 
@@ -26,8 +26,8 @@
       />
 
       <!-- Page Content -->
-      <main class="flex-1 overflow-y-auto p-3 md:p-6">
-        <div class="max-w-full mx-auto">
+      <main class="flex-1 overflow-y-auto overflow-x-hidden p-3 md:p-6">
+        <div class="mx-auto w-full min-w-0 max-w-full">
           <RouterView v-slot="{ Component }">
             <Transition name="page" mode="out-in">
               <component :is="Component" />
@@ -37,7 +37,7 @@
       </main>
 
       <!-- Footer -->
-      <footer class="py-3 md:py-4 text-center text-[10px] md:text-xs text-gray-400 border-t border-gray-100 bg-white/50">
+      <footer class="shrink-0 border-t border-gray-100 bg-white/50 px-3 py-3 text-center text-[10px] text-gray-400 md:py-4 md:text-xs">
         <p>{{ t('common.copyright', { year: new Date().getFullYear() }) }}</p>
       </footer>
     </div>
@@ -160,7 +160,8 @@ onUnmounted(() => {
 
 <style scoped>
 .app-layout {
-  min-height: 100vh;
+  height: 100%;
+  min-height: 0;
 }
 
 /* Page transition animations */
@@ -194,6 +195,8 @@ onUnmounted(() => {
 main {
   scrollbar-width: thin;
   scrollbar-color: #c7d2fe #f1f1f1;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 main::-webkit-scrollbar {
@@ -228,9 +231,16 @@ main::-webkit-scrollbar-thumb:hover {
   box-sizing: border-box;
 }
 
-html, body {
-  overflow-x: hidden;
+html,
+body,
+#app {
   width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+html,
+body {
   position: relative;
 }
 

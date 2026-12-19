@@ -1,6 +1,6 @@
 <template>
   <header
-    class="flex items-center gap-2 md:gap-4 px-3 md:px-6 h-14 md:h-16 bg-white border-b border-gray-100 flex-shrink-0 sticky top-0 z-30"
+    class="sticky top-0 z-30 flex h-14 w-full max-w-full shrink-0 items-center gap-2 border-b border-gray-100 bg-white px-3 md:h-16 md:gap-4 md:px-6"
     style="box-shadow:0 1px 6px rgba(0,0,0,0.04);"
   >
     <!-- Sidebar Toggle - Mobile friendly -->
