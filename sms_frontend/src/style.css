@@ -43,6 +43,25 @@
     font-family: 'Inter', 'Preahvihear', ui-sans-serif, system-ui, sans-serif !important;
   }
 
+  /* Font Awesome icons need their icon font. The universal Khmer font rule
+     above would override it and make every <i class="fas ..."> blank out. */
+  html.locale-km .fa,
+  html.locale-km .fas,
+  html.locale-km .far,
+  html.locale-km .fab,
+  html.locale-km .fa-solid,
+  html.locale-km .fa-regular,
+  html.locale-km .fa-brands,
+  body.locale-km .fa,
+  body.locale-km .fas,
+  body.locale-km .far,
+  body.locale-km .fab,
+  body.locale-km .fa-solid,
+  body.locale-km .fa-regular,
+  body.locale-km .fa-brands {
+    font-family: var(--_fa-family, 'Font Awesome 7 Free') !important;
+  }
+
   html.locale-km h1,
   html.locale-km h2,
   html.locale-km h3,

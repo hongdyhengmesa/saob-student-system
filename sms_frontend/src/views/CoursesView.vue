@@ -138,23 +138,37 @@
             <textarea v-model="courseForm.description" class="form-input" rows="2"></textarea>
           </div>
 
-          <div>
+          <div class="sm:col-span-2">
             <label class="form-label">{{ t('elearning.subject') }}</label>
-            <select v-model.number="courseForm.subject_id" class="form-input" required>
-              <option :value="null">—</option>
-              <optgroup
-                v-for="group in subjectGroups"
-                :key="group.key"
-                :label="group.name"
-              >
-                <option v-for="subject in group.subjects" :key="subject.id" :value="subject.id">
-                  {{ subject.name }} · Grade {{ subject.grade_level }} ({{ subject.code }})
-                </option>
-              </optgroup>
+            <select v-model="courseForm.subjectKey" class="form-input" required>
+              <option value="">{{ t('elearning.selectSubject') }}</option>
+              <option v-for="family in subjectFamilies" :key="family.key" :value="family.key">
+                {{ family.name }}
+              </option>
             </select>
-            <p v-if="selectedCourseSubject" class="mt-1 text-[11px] text-gray-400">
-              Same subject across grades is grouped under “{{ selectedCourseSubject.name }}”.
+            <p v-if="selectedSubjectFamily" class="mt-1 text-[11px] text-gray-400">
+              {{ selectedSubjectFamily.variants.length }} grade{{ selectedSubjectFamily.variants.length === 1 ? '' : 's' }} available for this subject.
             </p>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="form-label">{{ t('elearning.grades') }}</label>
+            <div v-if="availableGrades.length" class="flex flex-wrap gap-2">
+              <button
+                v-for="grade in availableGrades"
+                :key="grade"
+                type="button"
+                class="chip"
+                :class="courseForm.grade_levels.includes(grade)
+                  ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
+                  : 'border-gray-200 bg-white text-gray-600 hover:border-indigo-200'"
+                @click="toggleGrade(grade)"
+              >
+                Grade {{ grade }}
+              </button>
+            </div>
+            <p v-else class="text-xs text-gray-400">{{ t('elearning.selectSubjectFirst') }}</p>
+            <p v-if="formError" class="mt-1 text-xs text-rose-600">{{ formError }}</p>
           </div>
 
           <div>
@@ -165,11 +179,10 @@
                 {{ klass.name }}
               </option>
             </select>
-            <p v-if="selectedCourseSubject" class="mt-1 text-[11px] text-gray-400">
-              Classes are filtered to Grade {{ gradeOf(selectedCourseSubject.grade_level) || '—' }}.
-              {{ t('elearning.allClassesHint') }}
-            </p>
-            <p v-else class="mt-1 text-[11px] text-gray-400">
+            <p class="mt-1 text-[11px] text-gray-400">
+              <template v-if="courseForm.grade_levels.length">
+                Classes shown match selected grade{{ courseForm.grade_levels.length === 1 ? '' : 's' }}.
+              </template>
               {{ t('elearning.allClassesHint') }}
             </p>
           </div>
@@ -180,7 +193,7 @@
               <option :value="null">{{ t('common.none') }}</option>
               <optgroup
                 v-if="teacherGroups.matching.length"
-                :label="`Teaches ${selectedCourseSubject?.name || 'this subject'}`"
+                :label="`Teaches ${selectedSubjectFamily?.name || 'this subject'}`"
               >
                 <option v-for="teacher in teacherGroups.matching" :key="teacher.id" :value="teacher.id">
                   {{ teacherLabel(teacher) }}
@@ -468,6 +481,7 @@ const saving = ref(false)
 const uploading = ref(false)
 const videoFileName = ref('')
 const error = ref('')
+const formError = ref('')
 const search = ref('')
 const statusFilter = ref('')
 
@@ -476,7 +490,8 @@ const editingCourseId = ref(null)
 const emptyCourseForm = () => ({
   title: '',
   description: '',
-  subject_id: null,
+  subjectKey: '',
+  grade_levels: [],
   class_id: null,
   teacher_id: null,
   semester: 1,
@@ -573,23 +588,22 @@ const teacherName = (id) => {
   return teacher ? teacherLabel(teacher) : '—'
 }
 
-// Same-named subjects are one family; each option adds the grade so courses
-// can be assigned to the right class without guessing.
-const subjectGroups = computed(() => {
+// One dropdown option per subject name; grade variants are chosen below.
+const subjectFamilies = computed(() => {
   const map = new Map()
 
   subjects.value.forEach((subject) => {
     const key = normalizeName(subject.name)
     if (!map.has(key)) {
-      map.set(key, { key, name: subject.name, subjects: [] })
+      map.set(key, { key, name: subject.name, variants: [] })
     }
-    map.get(key).subjects.push(subject)
+    map.get(key).variants.push(subject)
   })
 
   return [...map.values()]
-    .map((group) => ({
-      ...group,
-      subjects: [...group.subjects].sort(
+    .map((family) => ({
+      ...family,
+      variants: [...family.variants].sort(
         (a, b) => (gradeNumber(a.grade_level) ?? 0) - (gradeNumber(b.grade_level) ?? 0)
           || String(a.grade_level).localeCompare(String(b.grade_level)),
       ),
@@ -597,25 +611,36 @@ const subjectGroups = computed(() => {
     .sort((a, b) => a.name.localeCompare(b.name))
 })
 
-const selectedCourseSubject = computed(
-  () =>
-    subjects.value.find(
-      (subject) => Number(subject.id) === Number(courseForm.value.subject_id),
-    ) || null,
+const selectedSubjectFamily = computed(
+  () => subjectFamilies.value.find((family) => family.key === courseForm.value.subjectKey) || null,
 )
 
-// Only show classes that match the chosen subject's grade. Keep the current
-// class visible while editing even if an older course was assigned differently.
-const availableClasses = computed(() => {
-  const subject = selectedCourseSubject.value
-  const all = classes.value
-  if (!subject) return all
+const availableGrades = computed(() =>
+  (selectedSubjectFamily.value?.variants || []).map((variant) => variant.grade_level),
+)
 
-  const grade = gradeOf(subject.grade_level)
-  if (!grade) return all
+const toggleGrade = (grade) => {
+  const grades = courseForm.value.grade_levels
+  const index = grades.indexOf(grade)
+  if (index >= 0) grades.splice(index, 1)
+  else grades.push(grade)
+  formError.value = ''
+}
+
+const subjectForGrade = (grade) =>
+  selectedSubjectFamily.value?.variants.find(
+    (variant) => String(variant.grade_level) === String(grade),
+  ) || null
+
+// Show classes for any of the selected grades. Keep the current class visible
+// while editing even if an older course was assigned differently.
+const availableClasses = computed(() => {
+  const all = classes.value
+  const selectedGrades = courseForm.value.grade_levels.map((g) => gradeOf(g)).filter(Boolean)
+  if (selectedGrades.length === 0) return all
 
   const matching = all.filter(
-    (klass) => gradeOf(klass.grade_level ?? klass.name) === grade,
+    (klass) => selectedGrades.includes(gradeOf(klass.grade_level ?? klass.name)),
   )
   if (matching.length === 0) return all
 
@@ -630,7 +655,7 @@ const availableClasses = computed(() => {
 
 // Teachers whose main subject matches are listed first.
 const teacherGroups = computed(() => {
-  const subjectKey = normalizeName(selectedCourseSubject.value?.name)
+  const subjectKey = normalizeName(selectedSubjectFamily.value?.name)
   const matching = []
   const others = []
 
@@ -648,24 +673,31 @@ const teacherGroups = computed(() => {
   return { matching, others }
 })
 
-// In a new course, changing the subject clears an incompatible class and
-// pre-selects a teacher who already teaches that subject.
+// Changing the subject resets the grade chips. Changing grades clears an
+// incompatible class and pre-selects a matching teacher for new courses.
 watch(
-  () => courseForm.value.subject_id,
+  () => courseForm.value.subjectKey,
+  () => {
+    if (!showCourseModal.value) return
+    courseForm.value.grade_levels = []
+    courseForm.value.class_id = null
+    formError.value = ''
+  },
+)
+
+watch(
+  () => [...courseForm.value.grade_levels],
   () => {
     if (!showCourseModal.value || editingCourseId.value) return
 
-    const subject = selectedCourseSubject.value
-    if (!subject) return
-
-    const grade = gradeOf(subject.grade_level)
+    const selectedGrades = courseForm.value.grade_levels.map((g) => gradeOf(g))
     const currentClass = classes.value.find(
       (klass) => Number(klass.id) === Number(courseForm.value.class_id),
     )
     if (
       currentClass
-      && grade
-      && gradeOf(currentClass.grade_level ?? currentClass.name) !== grade
+      && selectedGrades.length
+      && !selectedGrades.includes(gradeOf(currentClass.grade_level ?? currentClass.name))
     ) {
       courseForm.value.class_id = null
     }
@@ -678,30 +710,43 @@ watch(
 
 const openCourseModal = (course = null) => {
   editingCourseId.value = course?.id || null
-  courseForm.value = course
-    ? {
-        title: course.title,
-        description: course.description || '',
-        subject_id: course.subject_id,
-        class_id: course.class_id ?? null,
-        teacher_id: course.teacher_id ?? null,
-        semester: course.semester,
-        year: course.year,
-        status: course.status,
-        start_date: course.start_date || '',
-        end_date: course.end_date || '',
-      }
-    : emptyCourseForm()
+  formError.value = ''
+  if (course) {
+    const subject = subjects.value.find(
+      (item) => Number(item.id) === Number(course.subject_id),
+    )
+    courseForm.value = {
+      title: course.title,
+      description: course.description || '',
+      subjectKey: subject ? normalizeName(subject.name) : '',
+      grade_levels: subject?.grade_level ? [subject.grade_level] : [],
+      class_id: course.class_id ?? null,
+      teacher_id: course.teacher_id ?? null,
+      semester: course.semester,
+      year: course.year,
+      status: course.status,
+      start_date: course.start_date || '',
+      end_date: course.end_date || '',
+    }
+  } else {
+    courseForm.value = emptyCourseForm()
+  }
   showCourseModal.value = true
 }
 
 const closeCourseModal = () => {
   showCourseModal.value = false
   editingCourseId.value = null
+  formError.value = ''
 }
 
 const saveCourse = async () => {
-  if (!courseForm.value.title.trim() || !courseForm.value.subject_id) return
+  formError.value = ''
+  if (!courseForm.value.title.trim() || !courseForm.value.subjectKey) return
+  if (courseForm.value.grade_levels.length === 0) {
+    formError.value = t('elearning.selectGradeRequired')
+    return
+  }
 
   const classId = optionalInteger(courseForm.value.class_id)
   const teacherId = optionalInteger(courseForm.value.teacher_id)
@@ -714,10 +759,9 @@ const saveCourse = async () => {
     return
   }
 
-  const payload = {
+  const basePayload = {
     title: courseForm.value.title.trim(),
     description: courseForm.value.description.trim(),
-    subject_id: Number(courseForm.value.subject_id),
     class_id: classId,
     teacher_id: teacherId,
     semester: Number(courseForm.value.semester),
@@ -727,12 +771,45 @@ const saveCourse = async () => {
     end_date: courseForm.value.end_date || null,
   }
 
+  const selectedClasses = availableClasses.value
+  const payloadForGrade = (grade) => {
+    const subject = subjectForGrade(grade)
+    if (!subject) return null
+
+    const selectedClass = selectedClasses.find((klass) => Number(klass.id) === Number(classId))
+    const classGrade = selectedClass
+      ? gradeOf(selectedClass.grade_level ?? selectedClass.name)
+      : ''
+    const expectedGrade = gradeOf(subject.grade_level)
+
+    return {
+      ...basePayload,
+      subject_id: Number(subject.id),
+      // A class only belongs on a course for the same grade.
+      class_id: classGrade && expectedGrade && classGrade !== expectedGrade ? null : classId,
+    }
+  }
+
+  const gradePayloads = courseForm.value.grade_levels
+    .map(payloadForGrade)
+    .filter(Boolean)
+
+  if (gradePayloads.length === 0) {
+    formError.value = t('elearning.selectGradeRequired')
+    return
+  }
+
   try {
     saving.value = true
     if (editingCourseId.value) {
-      await updateCourse(editingCourseId.value, payload)
+      await updateCourse(editingCourseId.value, gradePayloads[0])
+      for (const payload of gradePayloads.slice(1)) {
+        await createCourse(payload)
+      }
     } else {
-      await createCourse(payload)
+      for (const payload of gradePayloads) {
+        await createCourse(payload)
+      }
     }
     closeCourseModal()
     await fetchAll()
