@@ -307,12 +307,20 @@
 
             <div v-if="form.role_id === ROLE_IDS.STUDENT" class="sm:col-span-2">
               <label class="form-label">{{ t('nav.students') }}</label>
-              <select v-model.number="form.student_id" class="form-input text-sm md:text-base" required>
-                <option :value="null">{{ t('elearning.selectStudents') }}</option>
+              <select
+                v-model.number="form.student_id"
+                class="form-input text-sm md:text-base"
+                required
+                @change="onStudentSelected"
+              >
+                <option :value="null">Select a student</option>
                 <option v-for="student in studentOptions" :key="student.id" :value="student.id">
-                  {{ student.name }} · {{ student.sid }}
+                  {{ student.name }}{{ student.sid ? ' · ' + student.sid : '' }}{{ student.email ? ' · ' + student.email : '' }}
                 </option>
               </select>
+              <p class="mt-1 text-[11px] text-gray-400">
+                Selecting a student fills the name and email. Add a password below.
+              </p>
             </div>
 
             <div class="sm:col-span-2">
@@ -455,8 +463,13 @@ const roleOptions = computed(() => [
 const studentOptions = computed(() =>
   students.value.map((student) => ({
     id: Number(student.id),
-    name: student.name || `${student.first_name || ''} ${student.last_name || ''}`.trim(),
+    name:
+      student.name ||
+      `${student.first_name || ''} ${student.last_name || ''}`.trim() ||
+      student.email ||
+      `Student ${student.id}`,
     sid: student.sid || student.student_code || '',
+    email: student.email || '',
   })),
 )
 
@@ -525,6 +538,25 @@ const onTeacherSelected = () => {
     const base =
       teacher.email.split('@')[0] ||
       teacher.name.toLowerCase().replace(/\s+/g, '.')
+    form.value.username = base.replace(/[^a-zA-Z0-9._-]/g, '').toLowerCase()
+  }
+}
+
+const onStudentSelected = () => {
+  const student = studentOptions.value.find(
+    (option) => option.id === Number(form.value.student_id),
+  )
+  if (!student) return
+
+  form.value.full_name = student.name
+  form.value.email = student.email
+
+  if (!form.value.username.trim()) {
+    const base =
+      (student.email && student.email.split('@')[0]) ||
+      student.name.toLowerCase().replace(/\s+/g, '.') ||
+      student.sid ||
+      ''
     form.value.username = base.replace(/[^a-zA-Z0-9._-]/g, '').toLowerCase()
   }
 }

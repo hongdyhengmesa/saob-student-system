@@ -26,19 +26,14 @@
     </div>
 
     <!-- Page Header -->
-    <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-      <div class="flex items-start gap-3">
-        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-          <ChartBarIcon class="h-5 w-5" />
-        </div>
-        <div>
-          <h2 class="text-xl font-bold tracking-tight text-gray-900 md:text-2xl">
-            Score Management
-          </h2>
-          <p class="mt-0.5 text-xs text-gray-500 md:text-sm">
-            Monthly results &middot; Semester 1 (Jan&ndash;Jun) and Semester 2 (Jul&ndash;Dec)
-          </p>
-        </div>
+    <header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight text-gray-900 md:text-[28px]">
+          Score Management
+        </h2>
+        <p class="mt-1 text-sm text-gray-500">
+          Manage monthly student results for <span class="font-medium text-gray-700">{{ selectedMonthLabel }} {{ selectedYear }}</span>.
+        </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -107,126 +102,130 @@
     </header>
 
     <!-- Summary -->
-    <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <div class="card card-shadow p-4">
-        <div class="flex items-start justify-between gap-2">
-          <p class="text-xs font-medium text-gray-500">Results recorded</p>
-          <span class="rounded-lg bg-indigo-50 p-1.5 text-indigo-600">
-            <ChartBarIcon class="h-3.5 w-3.5" />
+    <section class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Recorded</p>
+        <div class="mt-2 flex items-end justify-between gap-2">
+          <p class="text-2xl font-bold tracking-tight text-gray-900">{{ monthlyScores.length }}</p>
+          <span class="mb-0.5 flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+            <ChartBarIcon class="h-4 w-4" />
           </span>
         </div>
-        <p class="mt-2 text-2xl font-bold text-gray-900">{{ monthlyScores.length }}</p>
-        <p class="mt-0.5 text-[11px] text-gray-400">{{ selectedMonthLabel }} {{ selectedYear }}</p>
+        <p class="mt-1 text-xs text-gray-500">{{ selectedMonthLabel }} {{ selectedYear }}</p>
       </div>
 
-      <div class="card card-shadow p-4">
-        <div class="flex items-start justify-between gap-2">
-          <p class="text-xs font-medium text-gray-500">Average score</p>
-          <span class="rounded-lg bg-emerald-50 p-1.5 text-emerald-600">
-            <CheckCircleIcon class="h-3.5 w-3.5" />
+      <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Average</p>
+        <div class="mt-2 flex items-end justify-between gap-2">
+          <p class="text-2xl font-bold tracking-tight" :class="averageTone(periodAverage)">
+            {{ periodAverage === null ? '—' : periodAverage + '%' }}
+          </p>
+          <span class="mb-0.5 flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+            <CheckCircleIcon class="h-4 w-4" />
           </span>
         </div>
-        <p class="mt-2 text-2xl font-bold" :class="averageTone(periodAverage)">
-          {{ periodAverage === null ? '—' : periodAverage + '%' }}
-        </p>
-        <p class="mt-0.5 text-[11px] text-gray-400">Across scored students</p>
+        <p class="mt-1 text-xs text-gray-500">Scored students</p>
       </div>
 
-      <div class="card card-shadow p-4">
-        <div class="flex items-start justify-between gap-2">
-          <p class="text-xs font-medium text-gray-500">Missing scores</p>
-          <span class="rounded-lg bg-amber-50 p-1.5 text-amber-600">
-            <ExclamationTriangleIcon class="h-3.5 w-3.5" />
+      <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Missing</p>
+        <div class="mt-2 flex items-end justify-between gap-2">
+          <p class="text-2xl font-bold tracking-tight" :class="scopedUnscoredStudents.length ? 'text-amber-600' : 'text-gray-900'">
+            {{ scopedUnscoredStudents.length }}
+          </p>
+          <span class="mb-0.5 flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+            <ExclamationTriangleIcon class="h-4 w-4" />
           </span>
         </div>
-        <p class="mt-2 text-2xl font-bold" :class="scopedUnscoredStudents.length ? 'text-amber-600' : 'text-gray-900'">
-          {{ scopedUnscoredStudents.length }}
-        </p>
-        <p class="mt-0.5 text-[11px] text-gray-400">Students awaiting entry</p>
+        <p class="mt-1 text-xs text-gray-500">Need score entry</p>
       </div>
 
-      <div class="card card-shadow p-4">
-        <div class="flex items-start justify-between gap-2">
-          <p class="text-xs font-medium text-gray-500">Classes</p>
-          <span class="rounded-lg bg-purple-50 p-1.5 text-purple-600">
-            <AcademicCapIcon class="h-3.5 w-3.5" />
+      <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Classes</p>
+        <div class="mt-2 flex items-end justify-between gap-2">
+          <p class="text-2xl font-bold tracking-tight text-gray-900">{{ classList.length }}</p>
+          <span class="mb-0.5 flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
+            <AcademicCapIcon class="h-4 w-4" />
           </span>
         </div>
-        <p class="mt-2 text-2xl font-bold text-gray-900">{{ classList.length }}</p>
-        <p class="mt-0.5 text-[11px] text-gray-400">In this academic year</p>
+        <p class="mt-1 text-xs text-gray-500">Academic year</p>
       </div>
     </section>
 
-    <!-- Period Filter -->
-    <section class="card card-shadow p-4 md:p-5">
-      <div class="flex flex-col gap-5 xl:flex-row xl:items-end">
-        <div class="flex flex-wrap items-end gap-4">
-          <div>
-            <label class="section-label">Academic year</label>
-            <select v-model.number="selectedYear" class="filter-select min-w-[110px]">
-              <option v-for="y in yearOptions" :key="y" :value="y">{{ y }}</option>
-            </select>
+    <!-- Filters -->
+    <section class="rounded-2xl border border-gray-200/80 bg-white shadow-sm">
+      <div class="p-4 md:p-5">
+        <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-end">
+          <div class="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label class="section-label">Academic year</label>
+              <select v-model.number="selectedYear" class="filter-select w-full">
+                <option v-for="y in yearOptions" :key="y" :value="y">{{ y }}</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="section-label">Semester</label>
+              <select
+                :value="selectedSemester"
+                class="filter-select w-full"
+                @change="selectSemester(Number($event.target.value))"
+              >
+                <option v-for="s in semesterOptions" :key="s.value" :value="s.value">
+                  {{ s.label }}
+                </option>
+              </select>
+            </div>
+
+            <div>
+              <label class="section-label">Month</label>
+              <select v-model.number="selectedMonth" class="filter-select w-full">
+                <option v-for="m in monthsForSemester" :key="m.value" :value="m.value">
+                  {{ m.label }} ({{ getMonthCount(m.value) }})
+                </option>
+              </select>
+            </div>
           </div>
 
           <div>
-            <label class="section-label">Semester</label>
-            <div class="flex rounded-xl bg-gray-100 p-1">
-              <button
-                v-for="s in semesterOptions"
-                :key="s.value"
-                class="rounded-lg px-3 py-1.5 text-xs font-semibold transition xl:px-4"
-                :class="selectedSemester === s.value
-                  ? 'bg-white text-indigo-600 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'"
-                @click="selectSemester(s.value)"
-              >
-                {{ s.label }}
-              </button>
+            <label class="section-label">Search student</label>
+            <div class="relative">
+              <MagnifyingGlassIcon class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <input
+                v-model="search"
+                type="text"
+                class="filter-input w-full pl-9"
+                placeholder="Search by name..."
+              />
             </div>
           </div>
         </div>
 
-        <div class="min-w-0 flex-1 xl:pl-6">
-          <div class="flex items-center justify-between">
-            <label class="section-label">Month</label>
-            <span class="mb-2 text-[11px] font-medium text-gray-400">
-              {{ getMonthCount(selectedMonth) }} results
-            </span>
-          </div>
-          <div class="flex gap-2 overflow-x-auto pb-1">
-            <button
-              v-for="m in monthsForSemester"
-              :key="m.value"
-              class="min-w-[76px] flex-1 rounded-xl border px-3 py-2 text-center transition"
-              :class="selectedMonth === m.value
-                ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
-                : 'border-gray-200 bg-white text-gray-600 hover:border-indigo-200 hover:bg-indigo-50/40'"
-              @click="selectedMonth = m.value"
-            >
-              <span class="block text-xs font-bold">{{ m.label.slice(0, 3) }}</span>
-              <span class="mt-0.5 block text-[10px] text-gray-400">
-                {{ getMonthCount(m.value) }} results
+        <div class="mt-5 border-t border-gray-100 pt-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label class="section-label !mb-0">Class</label>
+            <div class="flex items-center gap-3 text-[11px] text-gray-500">
+              <span>{{ scopedRoster.length }} enrolled</span>
+              <span class="text-gray-300">•</span>
+              <span :class="scopedUnscoredStudents.length ? 'font-medium text-amber-700' : 'font-medium text-emerald-700'">
+                {{ scopedUnscoredStudents.length }} missing
               </span>
-            </button>
+            </div>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- Class + Search -->
-    <section class="card card-shadow p-4">
-      <div class="flex flex-col gap-4 lg:flex-row lg:items-end">
-        <div class="min-w-0 flex-1">
-          <label class="section-label">Class</label>
-          <div class="flex gap-2 overflow-x-auto pb-1">
-            <button class="chip" :class="!selectedClass ? 'border-indigo-200 bg-indigo-50 text-indigo-700' : 'border-gray-200 bg-white text-gray-600 hover:border-indigo-200'" @click="selectedClass = ''">
+          <div class="mt-2 flex flex-wrap gap-2">
+            <button
+              class="chip"
+              :class="!selectedClass ? 'border-indigo-200 bg-indigo-50 text-indigo-700' : 'border-gray-200 bg-white text-gray-600 hover:border-indigo-200 hover:bg-gray-50'"
+              @click="selectedClass = ''"
+            >
               All classes
             </button>
             <button
               v-for="c in classList"
               :key="c"
               class="chip"
-              :class="selectedClass === c ? 'border-indigo-200 bg-indigo-50 text-indigo-700' : 'border-gray-200 bg-white text-gray-600 hover:border-indigo-200'"
+              :class="selectedClass === c ? 'border-indigo-200 bg-indigo-50 text-indigo-700' : 'border-gray-200 bg-white text-gray-600 hover:border-indigo-200 hover:bg-gray-50'"
               @click="selectedClass = c"
             >
               {{ c }}
@@ -235,85 +234,62 @@
           </div>
         </div>
 
-        <div class="w-full lg:w-72">
-          <label class="section-label">Search student</label>
-          <div class="relative">
-            <MagnifyingGlassIcon class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-            <input
-              v-model="search"
-              type="text"
-              class="filter-input w-full pl-9"
-              placeholder="Search by name..."
-            />
+        <div class="mt-4 border-t border-gray-100 pt-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 text-sm font-semibold text-gray-700 hover:text-indigo-600"
+              @click="showColumnSettings = !showColumnSettings"
+            >
+              <span>Display columns</span>
+              <span class="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-500">
+                {{ visibleSubjects.length }}/{{ entrySubjects.length }}
+              </span>
+              <ChevronDownIcon class="h-4 w-4 text-gray-400 transition-transform" :class="showColumnSettings ? 'rotate-180' : ''" />
+            </button>
+
+            <p class="text-[11px] text-gray-400">
+              Hidden subjects stay saved and included in totals.
+            </p>
+          </div>
+
+          <div v-if="showColumnSettings" class="mt-3 rounded-xl border border-gray-100 bg-gray-50/70 p-3">
+            <div class="mb-3 flex flex-wrap items-center gap-2">
+              <button type="button" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700" @click="showCoreSubjectColumns">Core only</button>
+              <span class="text-gray-300">|</span>
+              <button type="button" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700" @click="showAllSubjectColumns">Show all</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button
+                v-for="subject in entrySubjects"
+                :key="subject.key"
+                type="button"
+                class="inline-flex items-center rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition"
+                :class="selectedSubjectKeys.includes(subject.key)
+                  ? 'border-indigo-200 bg-white text-indigo-700 shadow-sm'
+                  : 'border-transparent bg-transparent text-gray-500 hover:bg-white hover:text-gray-700'"
+                @click="toggleSubjectColumn(subject.key)"
+              >
+                {{ subject.short }}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div
-        v-if="selectedClass"
-        class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-gray-50 px-3 py-2 text-xs"
-      >
-        <span class="badge-indigo badge">{{ selectedClass }}</span>
-        <span class="text-gray-500">
-          {{ scopedRoster.length }} enrolled
-          <span class="mx-1.5 text-gray-300">&bull;</span>
-          <span :class="scopedUnscoredStudents.length ? 'font-semibold text-amber-600' : 'font-semibold text-emerald-600'">
-            {{ scopedUnscoredStudents.length }} without score
-          </span>
-        </span>
-        <button class="ml-auto font-semibold text-indigo-600 hover:text-indigo-700" @click="selectedClass = ''">
-          Clear filter
-        </button>
-      </div>
-
-      <div class="mt-4 border-t border-gray-100 pt-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <label class="section-label !mb-0">Subject columns</label>
-          <div class="flex items-center gap-2">
-            <button type="button" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700" @click="showCoreSubjectColumns">Core</button>
-            <span class="text-gray-300">|</span>
-            <button type="button" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700" @click="showAllSubjectColumns">All</button>
-          </div>
-        </div>
-        <div class="mt-2 flex flex-wrap gap-2">
-          <button
-            v-for="subject in entrySubjects"
-            :key="subject.key"
-            type="button"
-            class="chip"
-            :class="selectedSubjectKeys.includes(subject.key)
-              ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
-              : 'border-gray-200 bg-white text-gray-500 hover:border-indigo-200'"
-            @click="toggleSubjectColumn(subject.key)"
-          >
-            {{ subject.short }}
-          </button>
-        </div>
-        <p class="mt-2 text-[11px] text-gray-400">
-          Showing {{ visibleSubjects.length }} of {{ entrySubjects.length }} subjects. Scores for hidden subjects are still saved and included in totals.
-        </p>
       </div>
     </section>
 
     <!-- Mobile Card View -->
     <div class="space-y-3 md:hidden">
-      <article v-for="sc in paginatedScores" :key="sc.id" class="card card-shadow p-4">
+      <article v-for="sc in paginatedScores" :key="sc.id" class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm">
         <div class="flex items-start justify-between gap-3">
-          <div class="flex min-w-0 items-center gap-3">
-            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-sm font-bold text-indigo-600">
-              {{ initials(sc.name) }}
-            </div>
-            <div class="min-w-0">
-              <p class="truncate font-semibold text-gray-800">{{ sc.name }}</p>
-              <div class="mt-0.5 flex items-center gap-2 text-xs text-gray-400">
-                <span>{{ sc.class }}</span>
-                <span class="h-1 w-1 rounded-full bg-gray-300"></span>
-                <span>{{ sc.gender || '—' }}</span>
-              </div>
-            </div>
+          <div class="min-w-0">
+            <p class="truncate text-sm font-semibold text-gray-800">
+              {{ sc.name }}<span v-if="sc.gender" class="ml-1 font-normal text-gray-400">({{ sc.gender }})</span>
+            </p>
+            <p class="mt-0.5 text-xs text-gray-400">{{ sc.class }}</p>
           </div>
 
-          <span v-if="sc.has_score !== false" class="badge px-2 py-1" :class="rankBadgeClass(sc.rank)">
+          <span v-if="sc.has_score !== false" class="text-sm font-semibold tabular-nums text-gray-700">
             #{{ sc.rank }}
           </span>
           <span v-else class="badge-amber badge">Pending</span>
@@ -364,39 +340,51 @@
         </div>
       </article>
 
-      <div v-if="filtered.length === 0" class="card card-shadow p-10 text-center">
-        <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 text-gray-400">
+      <div v-if="filtered.length === 0" class="rounded-2xl border border-gray-200/80 bg-white p-10 text-center shadow-sm">
+        <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gray-50 text-gray-400">
           <ChartBarIcon class="h-7 w-7" />
         </div>
-        <p class="font-semibold text-gray-700">No results found</p>
-        <p class="mt-1 text-xs text-gray-400">Try another month, class, or search term.</p>
+        <p class="font-semibold text-gray-800">No results found</p>
+        <p class="mt-1 text-sm text-gray-500">Try another month, class, or search term.</p>
       </div>
     </div>
 
     <!-- Desktop Table View -->
-    <section class="card card-shadow hidden overflow-hidden md:block">
+    <section class="hidden overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm md:block">
+      <div class="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3.5 md:px-5">
+        <div>
+          <h3 class="text-sm font-bold text-gray-900">Student results</h3>
+          <p class="mt-0.5 text-xs text-gray-500">
+            {{ selectedMonthLabel }} {{ selectedYear }} · {{ filtered.length }} student{{ filtered.length === 1 ? '' : 's' }}
+            <span class="mx-1.5 text-gray-300">·</span>
+            <span>{{ fullMarksLabel }}</span>
+          </p>
+        </div>
+        <div v-if="selectedClass" class="hidden sm:flex items-center gap-2 text-xs text-gray-500">
+          <span class="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-1 font-semibold text-indigo-700">
+            {{ selectedClass }}
+          </span>
+        </div>
+      </div>
       <div class="overflow-x-auto">
         <table class="data-table min-w-[1180px]">
           <thead>
-            <tr class="bg-gray-50/80">
-              <th rowspan="2" class="w-10 text-center">#</th>
-              <th rowspan="2" class="min-w-[180px]">Student</th>
-              <th rowspan="2" class="w-24">Class</th>
-              <th :colspan="visibleSubjects.length" class="border-x border-gray-100 text-center text-indigo-500">
-                Subject scores
-                <span class="mt-0.5 block text-[9px] font-normal tracking-normal text-gray-400">{{ fullMarksLabel }}</span>
-              </th>
-              <th colspan="4" class="border-l border-gray-100 text-center text-indigo-500">Result</th>
-              <th rowspan="2" class="w-28 text-center">Actions</th>
-            </tr>
-            <tr class="bg-gray-50/40">
-              <th v-for="subject in visibleSubjects" :key="subject.key" class="px-2 py-2 text-center">
+            <tr class="bg-gray-50/70">
+              <th class="w-12 px-3 py-3 text-center text-[11px] font-semibold text-gray-500 whitespace-nowrap">#</th>
+              <th class="min-w-[190px] px-3 py-3 text-left text-[11px] font-semibold text-gray-500 whitespace-nowrap">Student</th>
+              <th class="w-24 px-3 py-3 text-left text-[11px] font-semibold text-gray-500 whitespace-nowrap">Class</th>
+              <th
+                v-for="subject in visibleSubjects"
+                :key="subject.key"
+                class="px-2 py-3 text-center text-[11px] font-semibold text-gray-500 whitespace-nowrap"
+              >
                 {{ subject.short }}
               </th>
-              <th class="px-2 py-2 text-center">Total</th>
-              <th class="px-2 py-2 text-center">Average</th>
-              <th class="px-2 py-2 text-center">Grade</th>
-              <th class="px-2 py-2 text-center">Rank</th>
+              <th class="px-2 py-3 text-center text-[11px] font-semibold text-gray-500 whitespace-nowrap">Total</th>
+              <th class="px-2 py-3 text-center text-[11px] font-semibold text-gray-500 whitespace-nowrap">Average</th>
+              <th class="px-2 py-3 text-center text-[11px] font-semibold text-gray-500 whitespace-nowrap">Grade</th>
+              <th class="px-2 py-3 text-center text-[11px] font-semibold text-gray-500 whitespace-nowrap">Rank</th>
+              <th class="w-28 px-3 py-3 text-center text-[11px] font-semibold text-gray-500 whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100">
@@ -409,14 +397,10 @@
                 {{ startIndex + index + 1 }}
               </td>
               <td class="px-3 py-3">
-                <div class="flex items-center gap-3">
-                  <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-xs font-bold text-indigo-600">
-                    {{ initials(sc.name) }}
-                  </div>
-                  <div class="min-w-0">
-                    <p class="truncate font-semibold text-gray-800">{{ sc.name }}</p>
-                    <p class="text-xs text-gray-400">{{ sc.gender || '—' }}</p>
-                  </div>
+                <div class="flex items-center gap-2 min-w-0">
+                  <p class="truncate text-sm font-medium text-gray-800">
+                    {{ sc.name }}<span v-if="sc.gender" class="ml-1 font-normal text-gray-400">({{ sc.gender }})</span>
+                  </p>
                   <span v-if="sc.has_score === false" class="badge-amber badge !px-2 !py-0.5 !text-[10px]">
                     Pending
                   </span>
@@ -433,20 +417,29 @@
               >
                 {{ displayValue(sc[subject.key]) }}
               </td>
-              <td class="px-2 py-3 text-center text-sm font-bold tabular-nums text-gray-800">
+              <td class="px-2 py-3 text-center text-sm font-medium tabular-nums text-gray-700">
                 {{ displayValue(sc.total) }}
               </td>
-              <td class="px-2 py-3 text-center text-sm font-bold tabular-nums" :class="averageTone(sc.average)">
+              <td class="px-2 py-3 text-center text-sm font-medium tabular-nums" :class="averageTone(sc.average)">
                 {{ displayValue(sc.average) }}<span v-if="sc.average !== null && sc.average !== undefined">%</span>
               </td>
-              <td class="px-2 py-3 text-center">
-                <span v-if="sc.grade" class="badge text-xs" :class="gradeClass(sc.grade)">{{ sc.grade }}</span>
+              <td class="px-2 py-3 text-center text-sm font-medium tabular-nums">
+                <span
+                  v-if="sc.grade"
+                  class="font-semibold"
+                  :class="{
+                    'text-emerald-600': sc.grade === 'A',
+                    'text-blue-600': sc.grade === 'B',
+                    'text-amber-600': sc.grade === 'C',
+                    'text-orange-600': sc.grade === 'D',
+                    'text-rose-600': sc.grade === 'F',
+                    'text-gray-700': !['A', 'B', 'C', 'D', 'F'].includes(sc.grade),
+                  }"
+                >{{ sc.grade }}</span>
                 <span v-else class="text-gray-300">—</span>
               </td>
-              <td class="px-2 py-3 text-center">
-                <span v-if="sc.has_score !== false" class="badge text-xs" :class="rankBadgeClass(sc.rank)">
-                  #{{ sc.rank }}
-                </span>
+              <td class="px-2 py-3 text-center text-sm font-medium tabular-nums text-gray-700">
+                <span v-if="sc.has_score !== false">#{{ sc.rank }}</span>
                 <span v-else class="text-gray-300">—</span>
               </td>
               <td class="px-3 py-3">
@@ -542,16 +535,11 @@
             v-if="form.name && form.class"
             class="flex flex-col gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4 sm:flex-row sm:items-center sm:justify-between"
           >
-            <div class="flex min-w-0 items-center gap-3">
-              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-sm font-bold text-indigo-600 shadow-sm">
-                {{ initials(form.name) }}
-              </div>
-              <div class="min-w-0">
-                <p class="truncate font-semibold text-gray-800">{{ form.name }}</p>
-                <p class="mt-0.5 text-xs text-gray-500">
-                  {{ form.class }} &middot; {{ monthLabel(form.month) }} {{ form.year }}
-                </p>
-              </div>
+            <div class="min-w-0">
+              <p class="truncate font-semibold text-gray-800">{{ form.name }}</p>
+              <p class="mt-0.5 text-xs text-gray-500">
+                {{ form.class }} &middot; {{ monthLabel(form.month) }} {{ form.year }}
+              </p>
             </div>
             <div class="flex items-center gap-4 sm:text-right">
               <div>
@@ -757,6 +745,7 @@ const canEdit = canManageAcademic()
 const currentUser = getUser()
 const teacherSubjectKeys = ref(null)
 const selectedSubjectKeys = ref(SUBJECTS.map((s) => s.key))
+const showColumnSettings = ref(false)
 
 const entrySubjects = computed(() => {
   if (!teacherSubjectKeys.value) return SUBJECTS
