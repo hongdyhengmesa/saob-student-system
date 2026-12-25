@@ -1,5 +1,9 @@
+import { randomBytes, createHash } from 'node:crypto'
+import { AttendanceQrDto, LessonDto, StudentCheckInDto } from './dto/attendance-qr.dto'
+import { AttendanceQr } from './entities/attendance-qr.entity'
 import {
   Injectable,
+  GoneException,
   NotFoundException,
   ConflictException,
   BadRequestException,
@@ -41,6 +45,9 @@ const DEFAULT_ATTENDANCE_POLICY = {
 export class AttendanceService {
 
   constructor(
+
+    @InjectRepository(AttendanceQr)
+    private qrRepository: Repository<AttendanceQr>,
 
     @InjectRepository(Attendance)
     private attendanceRepository:
@@ -609,9 +616,54 @@ export class AttendanceService {
 
   }
 
-  // Public QR check-in (students scanning a class QR, or staff scanning a
-  // student QR). Idempotent: a student who is already present/late for the
-  // day gets the existing record back instead of a duplicate.
+  async issueQr({ classId, subjectId }: LessonDto, user: UserEntity) {
+    await this.assertCanManageAttendanceSubject(user, subjectId)
+    const classroom = await this.classRepository.findOne({ where: { id: classId } })
+    if (!classroom) throw new NotFoundException('Class not found')
+    await this.resolveSubject(subjectId, classroom)
+
+    const token = randomBytes(24).toString('base64url')
+    const expiresAt = new Date(Date.now() + 60_000)
+    await this.qrRepository.upsert({
+      issuerId: user.id,
+      classId,
+      subjectId,
+      digest: createHash('sha256').update(token).digest('hex'),
+      expiresAt,
+    }, ['issuerId', 'classId', 'subjectId'])
+    return { token, expiresAt, serverTime: new Date() }
+  }
+
+  private async requireLiveQr({ token, classId, subjectId }: AttendanceQrDto) {
+    const row = await this.qrRepository.findOneBy({
+      classId,
+      subjectId,
+      digest: createHash('sha256').update(token).digest('hex'),
+    })
+    if (!row || row.expiresAt.getTime() <= Date.now()) {
+      throw new GoneException('QR code expired or replaced. Scan the latest class QR code.')
+    }
+    return row.expiresAt
+  }
+
+  async verifyQr(payload: AttendanceQrDto) {
+    const expiresAt = await this.requireLiveQr(payload)
+    const info = await this.getCheckInClassInfo(payload.classId, payload.subjectId)
+    return { ...info, expiresAt, serverTime: new Date() }
+  }
+
+  async studentCheckIn(payload: StudentCheckInDto) {
+    await this.requireLiveQr(payload)
+    const { classId, subjectId, studentCode } = payload
+    return this.checkIn({ classId, subjectId, studentCode })
+  }
+
+  async staffCheckIn(payload: CheckInDto, user: UserEntity) {
+    await this.assertCanManageAttendanceSubject(user, payload.subjectId)
+    return this.checkIn(payload)
+  }
+
+  // Shared attendance rules run after QR verification or staff authorization.
   async checkIn(payload: CheckInDto) {
     const studentCode = payload.studentCode?.trim()
 
@@ -620,7 +672,7 @@ export class AttendanceService {
     }
 
     const student = await this.studentRepository.findOne({
-      where: { student_code: ILike(studentCode) },
+      where: { student_code: ILike(escapeLike(studentCode)) },
     })
 
     if (!student) {

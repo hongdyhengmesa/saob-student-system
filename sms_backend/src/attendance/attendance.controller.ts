@@ -9,13 +9,14 @@ import {
   ParseIntPipe,
   Query,
   HttpCode,
+  Header,
   HttpStatus,
 } from '@nestjs/common';
-import { Throttle } from '@nestjs/throttler';
 
 import { AttendanceService } from './attendance.service';
 import { CreateAttendanceDto } from './dto/create-attendance.dto';
 import { UpdateAttendanceDto } from './dto/update-attendance.dto';
+import { AttendanceQrDto, LessonDto, StudentCheckInDto } from './dto/attendance-qr.dto';
 import { CheckInDto } from './dto/check-in.dto';
 import { MarkAttendanceDto } from './dto/mark-attendance.dto';
 import { ResetAttendanceDto } from './dto/reset-attendance.dto';
@@ -105,12 +106,34 @@ export class AttendanceController {
     return this.attendanceService.getClassStats(classId, date, subjectId);
   }
 
+  @Post('check-in/qr')
+  @Roles(...ACADEMIC_MANAGER_ROLES, 2)
+  @Header('Cache-Control', 'no-store')
+  async issueQr(@Body() body: LessonDto, @CurrentUser() user: UserEntity) {
+    return this.attendanceService.issueQr(body, user);
+  }
+
+  @Public()
+  @Post('check-in/verify')
+  @HttpCode(HttpStatus.OK)
+  @Header('Cache-Control', 'no-store')
+  async verifyQr(@Body() body: AttendanceQrDto) {
+    return this.attendanceService.verifyQr(body);
+  }
+
   @Public()
   @Post('check-in')
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  // A whole class may share one public IP. Use the global 120/minute limit.
   @HttpCode(HttpStatus.OK)
-  async checkIn(@Body() body: CheckInDto) {
-    return this.attendanceService.checkIn(body);
+  async checkIn(@Body() body: StudentCheckInDto) {
+    return this.attendanceService.studentCheckIn(body);
+  }
+
+  @Post('check-in/staff')
+  @Roles(...ACADEMIC_MANAGER_ROLES, 2)
+  @HttpCode(HttpStatus.OK)
+  async staffCheckIn(@Body() body: CheckInDto, @CurrentUser() user: UserEntity) {
+    return this.attendanceService.staffCheckIn(body, user);
   }
 
   @Public()

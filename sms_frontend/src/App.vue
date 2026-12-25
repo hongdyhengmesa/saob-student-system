@@ -9,7 +9,7 @@
     <div class="app-shell flex h-dvh flex-col overflow-x-hidden">
       <!-- Admins keep working during maintenance and can switch it off here. -->
       <div
-        v-if="maintenance.enabled"
+        v-if="maintenance.enabled && isAdminUser && !isLoginRoute"
         class="sticky top-0 z-50 flex flex-col gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between md:px-6"
       >
         <div class="flex min-w-0 items-start gap-2.5">
@@ -25,7 +25,7 @@
         </div>
         <RouterLink
           to="/settings"
-          class="inline-flex items-center gap-1.5 self-start rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-700 sm:self-auto"
+          class="inline-flex items-center gap-1.5 self-start rounded-lg bg-amber-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-900 sm:self-auto"
         >
           <Cog6ToothIcon class="h-3.5 w-3.5" />
           {{ t('maintenance.manage') }}
@@ -83,61 +83,48 @@ const showFullScreen = computed(
 
 let pollTimer = null
 
-function activate(status = {}) {
+// A saved setting or an explicit maintenance 503 supersedes older checks.
+let revision = 0
+
+function applyStatus(status) {
+  if (typeof status?.enabled !== 'boolean') return
+
+  revision++
   currentUser.value = getUser()
-  maintenance.enabled = true
+  maintenance.enabled = status.enabled
   maintenance.message = status.message || ''
   maintenance.until = status.until || null
 
-  if (!pollTimer && typeof window !== 'undefined') {
+  if (maintenance.enabled && pollTimer === null) {
     pollTimer = window.setInterval(checkStatus, 15_000)
+  } else if (!maintenance.enabled && pollTimer !== null) {
+    window.clearInterval(pollTimer)
+    pollTimer = null
   }
 }
 
 async function checkStatus() {
+  const startedAt = revision
   try {
     const status = await getMaintenanceStatus()
-
-    if (!status.enabled) {
-      // Maintenance finished: reload so the app starts with a clean state.
-      window.location.reload()
-      return
-    }
-
-    maintenance.message = status.message || ''
-    maintenance.until = status.until || null
+    if (startedAt === revision) applyStatus(status)
   } catch {
-    // Still unreachable: keep showing the maintenance information.
+    // A connection failure says nothing about maintenance. Keep the last
+    // confirmed state, which defaults to off on a fresh page load.
   }
 }
 
 function handleApiMaintenance(event) {
-  const detail = event.detail || {}
-
-  if (detail.enabled === false) {
-    window.location.reload()
-    return
-  }
-
-  activate(detail)
+  applyStatus(event.detail)
 }
 
-onMounted(async () => {
+onMounted(() => {
   window.addEventListener(MAINTENANCE_EVENT, handleApiMaintenance)
-
-  try {
-    const status = await getMaintenanceStatus()
-    if (status.enabled) {
-      activate(status)
-    }
-  } catch {
-    // The API is unreachable (typical while an update is being deployed), so
-    // fail closed and show the maintenance information instead of a broken app.
-    activate()
-  }
+  checkStatus()
 })
 
 onUnmounted(() => {
+  revision++
   window.removeEventListener(MAINTENANCE_EVENT, handleApiMaintenance)
   if (pollTimer) {
     window.clearInterval(pollTimer)

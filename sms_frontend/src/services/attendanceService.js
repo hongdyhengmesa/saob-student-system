@@ -85,11 +85,14 @@ export const checkIn = (payload) => {
   return api.post(`${API_URL}/check-in`, payload)
 }
 
-// Fetch public class info for the QR check-in page
-export const getCheckInClassInfo = (classId, subjectId = null) => {
-  const params = subjectId ? { subjectId } : {}
-  return api.get(`${API_URL}/check-in/class/${classId}`, { params })
-}
+export const issueClassQr = (classId, subjectId) =>
+  api.post(`${API_URL}/check-in/qr`, { classId, subjectId })
+
+export const verifyClassQr = (payload) =>
+  api.post(`${API_URL}/check-in/verify`, payload)
+
+export const staffCheckIn = (payload) =>
+  api.post(`${API_URL}/check-in/staff`, payload)
 
 // ============================================
 // Class Specific Operations
@@ -290,7 +293,8 @@ const attendanceAPI = {
 
   // QR check-in
   checkIn,
-  getCheckInClassInfo,
+  verifyClassQr,
+  staffCheckIn,
   
   // Class specific
   getAttendanceByClass,

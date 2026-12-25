@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "qr:public": "node scripts/public-check-in.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },

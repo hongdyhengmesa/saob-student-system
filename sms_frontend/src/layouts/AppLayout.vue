@@ -1,8 +1,8 @@
 <template>
-  <div class="app-layout flex h-full min-h-0 w-full overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
+  <div class="app-layout flex h-full min-h-0 w-full overflow-hidden bg-[#f5f7fb]">
     <!-- Sidebar -->
     <AppSidebar 
-      :collapsed="sidebarCollapsed" 
+      :collapsed="!isMobile && sidebarCollapsed"
       :is-mobile-open="isMobileSidebarOpen"
       @toggle-mobile="handleMobileSidebar"
       @close-mobile="closeMobileSidebar"
@@ -18,41 +18,42 @@
     </Transition>
 
     <!-- Main Content -->
-    <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
+    <div :inert="isMobileSidebarOpen" class="flex min-w-0 flex-1 flex-col overflow-hidden">
       <!-- Topbar -->
-      <AppTopbar 
+      <AppTopbar
+        :sidebar-expanded="isMobile ? isMobileSidebarOpen : !sidebarCollapsed"
         @toggle-sidebar="handleTopbarToggle" 
         @toggle-mobile-sidebar="toggleMobileSidebar" 
       />
 
       <!-- Page Content -->
-      <main class="flex-1 overflow-y-auto overflow-x-hidden p-3 md:p-6">
-        <div class="mx-auto w-full min-w-0 max-w-full">
+      <main ref="content" class="flex-1 overflow-y-auto overflow-x-hidden p-3 md:p-6">
+        <div class="mx-auto w-full min-w-0 max-w-[1600px]">
           <RouterView v-slot="{ Component }">
             <Transition name="page" mode="out-in">
               <component :is="Component" />
             </Transition>
           </RouterView>
         </div>
+        <footer class="mt-7 text-center text-xs text-slate-500">
+          <p>{{ t('common.copyright', { year: new Date().getFullYear() }) }}</p>
+        </footer>
       </main>
-
-      <!-- Footer -->
-      <footer class="shrink-0 border-t border-gray-100 bg-white/50 px-3 py-3 text-center text-[10px] text-gray-400 md:py-4 md:text-xs">
-        <p>{{ t('common.copyright', { year: new Date().getFullYear() }) }}</p>
-      </footer>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onUnmounted, watch } from 'vue'
+import { computed, nextTick, ref, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AppSidebar from '../components/AppSidebar.vue'
 import AppTopbar from '../components/AppTopbar.vue'
 import { t } from '../i18n'
+import { isAdmin } from '../utils/permissions'
 import { preferences, setPreference } from '../utils/preferences'
 
 const router = useRouter()
+const content = ref(null)
 
 // Sidebar state is persisted in the database with the user's preferences.
 const sidebarCollapsed = computed({
@@ -65,9 +66,6 @@ const isMobile = ref(false)
 // Check if screen is mobile
 const checkMobile = () => {
   isMobile.value = window.innerWidth < 768
-  if (!isMobile.value) {
-    isMobileSidebarOpen.value = false
-  }
 }
 
 // Toggle sidebar (desktop collapse)
@@ -137,20 +135,30 @@ const handleEscape = (event) => {
   }
 }
 
+watch(isMobileSidebarOpen, async (open) => {
+  await nextTick()
+  if (open) document.querySelector('#sidebar-close')?.focus()
+  else if (isMobile.value) document.querySelector('[aria-controls="app-sidebar"]')?.focus()
+})
+
 // Listen for route changes to close mobile sidebar - IMPORTANT!
 watch(() => router.currentRoute.value.path, () => {
+  content.value?.scrollTo(0, 0)
   if (isMobileSidebarOpen.value) {
     closeMobileSidebar()
   }
 })
 
 onMounted(() => {
+  // Include dialogs and dropdowns teleported outside the layout.
+  document.body.classList.toggle('admin-theme', isAdmin())
   checkMobile()
   window.addEventListener('resize', handleResize)
   window.addEventListener('keydown', handleEscape)
 })
 
 onUnmounted(() => {
+  document.body.classList.remove('admin-theme')
   window.removeEventListener('resize', handleResize)
   window.removeEventListener('keydown', handleEscape)
   document.body.classList.remove('menu-open')
@@ -167,17 +175,15 @@ onUnmounted(() => {
 /* Page transition animations */
 .page-enter-active,
 .page-leave-active {
-  transition: all 0.3s ease;
+  transition: opacity .12s ease;
 }
 
 .page-enter-from {
   opacity: 0;
-  transform: translateY(10px);
 }
 
 .page-leave-to {
   opacity: 0;
-  transform: translateY(-10px);
 }
 
 /* Fade transition for overlay */
@@ -194,7 +200,7 @@ onUnmounted(() => {
 /* Custom scrollbar for main content */
 main {
   scrollbar-width: thin;
-  scrollbar-color: #c7d2fe #f1f1f1;
+  scrollbar-color: rgb(var(--accent-300, 199 210 254)) #f1f1f1;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
@@ -209,12 +215,12 @@ main::-webkit-scrollbar-track {
 }
 
 main::-webkit-scrollbar-thumb {
-  background: #c7d2fe;
+  background: rgb(var(--accent-300, 199 210 254));
   border-radius: 10px;
 }
 
 main::-webkit-scrollbar-thumb:hover {
-  background: #818cf8;
+  background: rgb(var(--accent-500, 129 140 248));
 }
 
 /* Responsive padding adjustments */
@@ -262,7 +268,7 @@ body.menu-open {
 
 /* Improve focus visibility */
 :focus-visible {
-  outline: 2px solid #4f46e5;
+  outline: 2px solid rgb(var(--accent-600, 79 70 229));
   outline-offset: 2px;
   border-radius: 4px;
 }

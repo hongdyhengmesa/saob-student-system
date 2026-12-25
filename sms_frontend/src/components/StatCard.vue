@@ -1,11 +1,5 @@
 <template>
-  <div class="stat-card group relative overflow-hidden rounded-2xl border border-gray-100 bg-white p-4 md:p-5">
-    <!-- Soft accent glow -->
-    <div
-      class="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full opacity-[0.08] transition-transform duration-500 group-hover:scale-125"
-      :style="{ background: accent }"
-    ></div>
-
+  <div class="stat-card group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 md:p-5">
     <div class="relative z-10">
       <div class="flex items-start justify-between gap-3">
         <div
@@ -32,12 +26,12 @@
         {{ label }}
       </p>
 
-      <p v-if="trend" class="stat-trend mt-2.5 flex items-center gap-1.5 text-[10px] font-medium text-gray-400 md:text-xs">
+      <p v-if="trend" class="stat-trend mt-2.5 flex items-center gap-1.5 text-[11px] font-medium text-slate-500 md:text-xs">
         <span
           class="inline-block h-1.5 w-1.5 flex-shrink-0 rounded-full"
           :style="{ background: accent }"
         ></span>
-        <span class="truncate">{{ trend }}</span>
+        <span>{{ trend }}</span>
       </p>
     </div>
   </div>

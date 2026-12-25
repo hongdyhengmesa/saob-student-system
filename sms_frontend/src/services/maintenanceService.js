@@ -17,5 +17,6 @@ export async function getMaintenanceStatus() {
 /** Admin-only runtime switch. Uses the shared client so the JWT is attached. */
 export async function updateMaintenanceStatus(payload) {
   const { data } = await api.patch('/maintenance', payload)
+  window.dispatchEvent(new CustomEvent('educore:maintenance', { detail: data }))
   return data
 }

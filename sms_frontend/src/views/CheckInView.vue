@@ -8,7 +8,7 @@
         </div>
         <div class="min-w-0">
           <p class="truncate text-sm font-black tracking-tight text-slate-900 md:text-base">
-            {{ publicInfo.school_name || 'EduCore' }}
+            {{ publicInfo.school_name || policy.schoolName || 'EduCore' }}
           </p>
           <p class="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-400">
             {{ t('checkIn.portal') }}
@@ -19,7 +19,8 @@
       <div class="flex items-center gap-2">
         <LanguageSwitcher variant="dark" :compact="true" />
         <router-link
-          to="/welcome"
+          v-if="!checkInOnly"
+          to="/login"
           class="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:text-slate-900 sm:inline-flex"
         >
           <i class="fas fa-arrow-left"></i>
@@ -179,7 +180,7 @@
         </section>
 
         <!-- Check-in form / result -->
-        <section class="rounded-2xl border border-slate-100 bg-white p-5 shadow-xl shadow-slate-200/50 md:rounded-3xl md:p-6">
+        <section class="order-first rounded-2xl border border-slate-100 bg-white p-5 shadow-xl shadow-slate-200/50 md:rounded-3xl md:p-6 lg:order-none">
           <!-- Result -->
           <div v-if="result" class="flex h-full flex-col">
             <div class="flex flex-1 flex-col items-center justify-center py-4 text-center">
@@ -256,7 +257,8 @@
                 {{ t('checkIn.checkAnother') }}
               </button>
               <router-link
-                to="/welcome"
+                v-if="!checkInOnly"
+                to="/login"
                 class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:shadow-lg"
               >
                 {{ t('common.backHome') }}
@@ -266,6 +268,15 @@
           </div>
 
           <!-- Form -->
+          <div v-else-if="!live" class="flex h-full flex-col items-center justify-center gap-4 py-6 text-center">
+            <i class="fas fa-qrcode text-4xl text-indigo-700" aria-hidden="true"></i>
+            <p role="status" class="text-sm font-semibold text-slate-700">
+              {{ loadingClass ? t('common.loading') : classError || errorMessage || (route.params.classId ? t('qr.expired') : t('qr.rescan')) }}
+            </p>
+            <button v-if="!loadingClass" type="button" class="btn-primary" @click="showScanner = true">
+              <i class="fas fa-camera" aria-hidden="true"></i>{{ t('qr.scanClass') }}
+            </button>
+          </div>
           <form v-else class="flex h-full flex-col" @submit.prevent="submit">
             <div class="flex items-center gap-2">
               <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
@@ -279,6 +290,9 @@
               </div>
             </div>
 
+            <p role="timer" class="mt-4 text-sm font-semibold tabular-nums" :class="seconds <= 10 ? 'text-amber-800' : 'text-indigo-700'">
+              {{ t('qr.expiresIn', { seconds }) }}
+            </p>
             <div class="mt-5 flex-1">
               <label for="student-code" class="mb-1.5 block text-xs font-bold text-slate-600">
                 {{ t('checkIn.studentCode') }}
@@ -339,6 +353,7 @@
 
     <QrScanner
       :open="showScanner"
+      :class-scan="!live"
       @close="showScanner = false"
       @decoded="handleScannedCode"
     />
@@ -346,8 +361,8 @@
 </template>
 
 <script>
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 import QrScanner from '../components/QrScanner.vue'
@@ -359,13 +374,17 @@ export default {
   name: 'CheckInView',
   components: { LanguageSwitcher, QrScanner },
   setup() {
+    const checkInOnly = import.meta.env.VITE_CHECK_IN_ONLY === true
     const route = useRoute()
+    const router = useRouter()
+    const qr = ref(null)
+    const deadline = ref(0)
+    const seconds = computed(() => Math.max(0, Math.ceil((deadline.value - clockNow.value.getTime()) / 1000)))
+    const live = computed(() => Boolean(classInfo.value && qr.value && seconds.value > 0))
 
-    const classId = ref(null)
     const classInfo = ref(null)
     const loadingClass = ref(false)
     const classError = ref('')
-    const subjectId = ref(null)
     const subjectName = ref('')
 
     const studentCode = ref('')
@@ -440,126 +459,75 @@ export default {
         .join('')
     })
 
+    let verification = 0
     const loadClass = async () => {
-      if (!classId.value) return
+      const current = ++verification
+      const requestedAt = Date.now()
+      classInfo.value = null
+      deadline.value = 0
+      classError.value = ''
+      errorMessage.value = ''
+      result.value = null
+      subjectName.value = ''
+      const token = new URLSearchParams(route.hash.slice(1)).get('qr')
+      const classId = Number(route.params.classId)
+      const subjectId = Number(route.params.subjectId)
+      loadingClass.value = false
+      qr.value = null
+      if (!classId || !subjectId || !/^[A-Za-z0-9_-]{32}$/.test(token || '')) return
 
       loadingClass.value = true
-      classError.value = ''
-
+      const payload = { classId, subjectId, token }
       try {
-        const response = await attendanceAPI.getCheckInClassInfo(
-          classId.value,
-          subjectId.value,
-        )
-        const info = response.data || {}
-        classInfo.value = info
-        // Prefer the server's authoritative subject name when available.
-        if (info.subject?.name) subjectName.value = info.subject.name
+        const { data } = await attendanceAPI.verifyClassQr(payload)
+        if (current !== verification) return
+        clockNow.value = new Date()
+        deadline.value = requestedAt + (Date.parse(data.expiresAt) - Date.parse(data.serverTime))
+        qr.value = payload
+        classInfo.value = data
+        subjectName.value = data.subject?.name || ''
+        await nextTick()
+        codeInput.value?.focus()
       } catch (error) {
-        console.error('Failed to load class info:', error)
-        classInfo.value = null
-        classError.value = t('checkIn.classError')
+        if (current !== verification) return
+        if (error.response?.status !== 410) classError.value = t('checkIn.classError')
       } finally {
-        loadingClass.value = false
+        if (current === verification) loadingClass.value = false
       }
     }
 
-    const firstParam = (value) => (Array.isArray(value) ? value[0] : value)
-
-    const parseQueryClass = () => {
-      // Compact /c/:classId/:subjectId links and older ?class= links.
-      const value = firstParam(route.params.classId) ?? firstParam(route.query.class)
-      const parsed = Number(value)
-      classId.value = Number.isFinite(parsed) && parsed > 0 ? parsed : null
-    }
-
-    const parseQuerySubject = () => {
-      const value =
-        firstParam(route.params.subjectId) ?? firstParam(route.query.subjectId)
-      const parsed = Number(value)
-      subjectId.value = Number.isFinite(parsed) && parsed > 0 ? parsed : null
-
-      const nameValue = firstParam(route.query.subjectName)
-      subjectName.value = nameValue ? String(nameValue) : ''
-    }
+    watch(() => route.fullPath, loadClass, { immediate: true })
 
     const handleScannedCode = async (raw) => {
       const text = String(raw || '').trim()
-
-      if (!text) {
-        errorMessage.value = t('checkIn.invalidQr')
-        return
-      }
-
-      // Class QR codes use the compact /c/<class>/<subject> path (older ones
-      // carry ?class=<id>). Use them to select the class rather than error.
       if (/^https?:\/\//i.test(text)) {
-        let url = null
+        let url
         try {
           url = new URL(text)
-        } catch (error) {
-          console.error('Failed to parse scanned URL:', error)
-        }
-
-        const direct = url
-          ? url.searchParams.get('studentCode') ||
-            url.searchParams.get('student') ||
-            url.searchParams.get('code')
-          : null
-
-        // Only auto-submit codes coming from this app's own QR URLs. A QR
-        // from an unknown origin must not silently check someone in.
-        if (direct && url?.origin === window.location.origin) {
-          studentCode.value = direct.trim()
-          submit()
+        } catch {
+          errorMessage.value = t('checkIn.invalidQr')
           return
         }
-
-        const compact = url
-          ? url.pathname.match(/\/c\/(\d+)(?:\/(\d+))?\/?$/)
-          : null
-        const scannedClass = compact
-          ? Number(compact[1])
-          : url
-            ? Number(url.searchParams.get('class'))
-            : NaN
-
-        if (Number.isFinite(scannedClass) && scannedClass > 0) {
-          const scannedSubjectRaw = compact
-            ? compact[2]
-            : url
-              ? url.searchParams.get('subjectId')
-              : null
-          const scannedSubject = Number(scannedSubjectRaw)
-          const hasSubject =
-            Number.isFinite(scannedSubject) && scannedSubject > 0
-          const sameClass = scannedClass === classId.value
-          const sameSubject = !hasSubject || scannedSubject === subjectId.value
-
-          if (hasSubject) {
-            subjectId.value = scannedSubject
-            const scannedName = url ? url.searchParams.get('subjectName') : null
-            if (scannedName) subjectName.value = scannedName
-          }
-
-          if (sameClass && sameSubject) {
-            errorMessage.value = t('checkIn.classQrScanned')
+        if (url.origin === window.location.origin) {
+          if (/^\/c\/\d+\/\d+$/.test(url.pathname) && url.hash.startsWith('#qr=')) {
+            const path = url.pathname + url.hash
+            if (path === route.fullPath) await loadClass()
+            else await router.replace(path)
             return
           }
-
-          classId.value = scannedClass
-          await loadClass()
-          showScanner.value = false
-          errorMessage.value = ''
-          return
+          const direct = url.searchParams.get('studentCode') || url.searchParams.get('student') || url.searchParams.get('code')
+          if (live.value && direct) {
+            studentCode.value = direct.trim()
+            await submit()
+            return
+          }
         }
-
-        errorMessage.value = t('checkIn.invalidQr')
+      } else if (live.value && text) {
+        studentCode.value = text
+        await submit()
         return
       }
-
-      studentCode.value = text
-      submit()
+      errorMessage.value = t('checkIn.invalidQr')
     }
 
     const submit = async () => {
@@ -571,28 +539,19 @@ export default {
         return
       }
 
-      // Refresh the window state in case this page stayed open across a
-      // boundary; the server enforces the same rule on the request itself.
-      await loadPolicy()
-
-      if (policy.value.isOpen === false) {
-        errorMessage.value = t('checkIn.windowClosed', {
-          window: attendanceWindowLabel.value,
-        })
-        return
-      }
-
+      if (submitting.value || !live.value) return
       submitting.value = true
-
+      const current = verification
       try {
-        const payload = { studentCode: code }
-        if (classId.value && classInfo.value) payload.classId = classId.value
-        if (subjectId.value) payload.subjectId = subjectId.value
-
-        const response = await attendanceAPI.checkIn(payload)
-        result.value = response.data
+        // The API checks both the QR deadline and the school attendance window.
+        const response = await attendanceAPI.checkIn({ ...qr.value, studentCode: code })
+        if (current === verification) result.value = response.data
       } catch (error) {
-        console.error('Check-in failed:', error)
+        if (current !== verification) return
+        if (error.response?.status === 410) {
+          deadline.value = 0
+          return
+        }
         const message = error?.response?.data?.message
         if (Array.isArray(message)) {
           errorMessage.value = message.join(', ')
@@ -612,26 +571,12 @@ export default {
       codeInput.value?.focus()
     }
 
-    onMounted(async () => {
-      parseQueryClass()
-      parseQuerySubject()
-
+    onMounted(() => {
       clockTimer = setInterval(() => {
         clockNow.value = new Date()
       }, 1000)
-
       loadPolicy()
-      loadPublicInfo()
-
-      const nameParam = route.query.name
-      const nameValue = Array.isArray(nameParam) ? nameParam[0] : nameParam
-      if (nameValue) {
-        classInfo.value = { name: String(nameValue), studentCount: null }
-      }
-
-      await loadClass()
-      await nextTick()
-      codeInput.value?.focus()
+      if (!checkInOnly) loadPublicInfo()
     })
 
     onUnmounted(() => {
@@ -640,10 +585,13 @@ export default {
 
     return {
       t,
+      checkInOnly,
+      route,
+      live,
+      seconds,
       classInfo,
       loadingClass,
       classError,
-      subjectId,
       subjectName,
       studentCode,
       codeInput,

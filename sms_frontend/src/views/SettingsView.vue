@@ -189,7 +189,7 @@
                 The server uses these rules to decide the check-in date, lateness and the daily window.
               </p>
             </div>
-            <span class="hidden sm:inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-600">
+            <span class="hidden sm:inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
               <i class="fas fa-shield-halved"></i>
               Server clock
             </span>
@@ -339,8 +339,7 @@
 
           <div class="flex flex-col xs:flex-row xs:items-center gap-3 md:gap-4 mb-4">
             <div
-              class="w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center text-white text-base md:text-lg font-bold flex-shrink-0"
-              style="background:linear-gradient(135deg,#3b82f6,#6366f1)"
+              class="w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center text-white text-base md:text-lg font-bold flex-shrink-0 bg-indigo-600"
             >
               {{ adminInitials }}
             </div>
@@ -446,7 +445,7 @@
       >
         <i class="fas fa-triangle-exclamation mt-0.5"></i>
         <span class="flex-1">{{ announcementError }}</span>
-        <button type="button" class="text-rose-500 hover:text-rose-700" @click="announcementError = ''">
+        <button type="button" class="text-rose-700 hover:text-rose-700" @click="announcementError = ''">
           <XMarkIcon class="w-4 h-4" />
         </button>
       </div>
@@ -659,7 +658,7 @@
               </button>
               <button
                 type="button"
-                class="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-100"
+                class="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-100"
                 @click="deleteAnnouncement(item)"
               >
                 <TrashIcon class="w-3.5 h-3.5" />
@@ -676,7 +675,7 @@
       <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 pb-3 mb-4 border-b border-gray-100">
         <div>
           <h3 class="text-sm font-bold text-gray-800 flex items-center gap-2">
-            <WrenchIcon class="w-4 h-4 text-amber-600" />
+            <WrenchIcon class="w-4 h-4 text-amber-700" />
             {{ t('maintenance.cardTitle') }}
           </h3>
           <p class="text-[11px] md:text-xs text-gray-400 mt-0.5">
@@ -686,8 +685,8 @@
         <span
           class="self-start px-2.5 py-1 rounded-full text-[11px] font-bold"
           :class="maintenance.enabled
-            ? 'bg-amber-100 text-amber-700'
-            : 'bg-emerald-100 text-emerald-700'"
+            ? 'bg-amber-100 text-amber-900'
+            : 'bg-emerald-100 text-emerald-900'"
         >
           {{ maintenance.enabled ? t('maintenance.statusOn') : t('maintenance.statusOff') }}
         </span>
@@ -705,7 +704,7 @@
           <input
             v-model="maintenance.enabled"
             type="checkbox"
-            class="mt-0.5 w-4 h-4 rounded border-gray-300 text-amber-600 focus:ring-amber-500"
+            class="mt-0.5 w-4 h-4 rounded border-gray-300 text-amber-700 focus:ring-amber-500"
           />
           <span class="text-sm font-semibold text-gray-700">
             {{ t('maintenance.enableLabel') }}
@@ -972,7 +971,7 @@ const fetchSettings = async () => {
 const fetchMaintenanceStatus = async () => {
   try {
     const status = await getMaintenanceStatus()
-    maintenance.enabled = Boolean(status.enabled)
+    maintenance.enabled = status.enabled === true
     maintenance.message = status.message || ''
     maintenance.until = status.until
       ? new Date(status.until).toISOString().slice(0, 16)
@@ -1393,48 +1392,9 @@ onMounted(() => {
   }
 }
 
-.btn-primary {
-  background-color: #4f46e5;
-  color: white;
-  padding: 0.5rem 1rem;
-  border-radius: 0.75rem;
-  font-weight: 600;
-  transition: all 0.2s;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.btn-primary:hover:not(:disabled) {
-  background-color: #4338ca;
-}
-
 .btn-primary:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-.form-label {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #64748b;
-  margin-bottom: 0.25rem;
-}
-
-.form-input {
-  width: 100%;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.75rem;
-  transition: all 0.2s;
-  font-size: 0.875rem;
-}
-
-.form-input:focus {
-  outline: none;
-  border-color: #4f46e5;
-  ring: 2px solid #e0e7ff;
 }
 
 textarea.form-input {

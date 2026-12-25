@@ -3,31 +3,17 @@
     class="sidebar flex flex-col bg-white border-r border-gray-100 flex-shrink-0 transition-all duration-300 overflow-hidden z-20"
     :class="{ 'sidebar-collapsed': collapsed, 'sidebar-mobile': isMobileOpen }"
     :style="{ width: collapsed ? '68px' : '256px' }"
-    style="box-shadow: 2px 0 12px rgba(0,0,0,0.04);"
+    id="app-sidebar"
   >
-    <!-- Logo -->
-    <div
-      class="flex items-center gap-3 px-4 py-4 md:py-5 border-b border-gray-100 flex-shrink-0"
-      :class="collapsed ? 'justify-center' : ''"
-    >
-      <img
-        :src="logoUrl"
-        alt="EduCore"
-        class="w-8 h-8 md:w-9 md:h-9 rounded-xl flex-shrink-0 object-contain transition-all duration-300 hover:scale-105 cursor-pointer"
-        @click="goToDashboard"
-      />
-
-      <span
-        v-if="!collapsed"
-        class="font-serif text-base md:text-lg text-gray-900 whitespace-nowrap cursor-pointer"
-        @click="goToDashboard"
-      >
-        Edu<span class="text-indigo-600">Core</span>
-      </span>
+    <div class="flex h-16 shrink-0 items-center border-b border-slate-200 px-4" :class="{ 'justify-center': collapsed }">
+      <button class="flex" @click="goToDashboard">
+        <AppBrand :compact="collapsed" />
+      </button>
     </div>
 
     <!-- Mobile Close Button -->
     <button
+      id="sidebar-close"
       v-if="isMobileOpen"
       class="md:hidden absolute top-4 right-4 p-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition z-30"
       @click="closeMobileMenu"
@@ -47,7 +33,7 @@
         <!-- Section Label -->
         <p
           v-if="!collapsed && !isMobileOpen"
-          class="text-[9px] md:text-[10px] font-bold tracking-widest uppercase text-gray-400 px-2 pt-3 pb-1"
+          class="text-[11px] font-semibold tracking-wider uppercase text-slate-500 px-2 pt-3 pb-1"
         >
           {{ section.label }}
         </p>
@@ -104,8 +90,7 @@
         @click="goToSettings"
       >
         <div
-          class="w-7 h-7 md:w-8 md:h-8 rounded-lg flex-shrink-0 flex items-center justify-center text-white text-[10px] md:text-xs font-bold shadow-md transition-all duration-300 hover:scale-105"
-          style="background:linear-gradient(135deg,#3b82f6,#6366f1)"
+          class="w-7 h-7 md:w-8 md:h-8 rounded-lg flex-shrink-0 flex items-center justify-center text-white text-[10px] md:text-xs font-bold shadow-md transition-all duration-300 hover:scale-105 bg-indigo-600"
         >
           {{ userInitials }}
         </div>
@@ -140,8 +125,9 @@
 
       <!-- Logout Button -->
       <button
+        :aria-label="t('common.logout')"
         @click="logout"
-        class="w-full mt-2 md:mt-3 bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white py-2 md:py-2.5 rounded-xl text-xs md:text-sm font-semibold transition-all duration-300 hover:shadow-lg active:scale-95"
+        class="w-full mt-2 rounded-xl py-2 text-sm font-semibold text-slate-600 transition hover:bg-red-50 hover:text-red-700"
         :class="collapsed && !isMobileOpen ? 'px-2' : 'px-3'"
       >
         <span class="flex items-center justify-center gap-2">
@@ -167,7 +153,7 @@ import { useRouter, useRoute } from 'vue-router'
 
 import LanguageSwitcher from './LanguageSwitcher.vue'
 import LogoutConfirmModal from './LogoutConfirmModal.vue'
-import logoUrl from '../assets/logo.png'
+import AppBrand from './AppBrand.vue'
 import { t } from '../i18n'
 import {
   getRoleId,
@@ -384,11 +370,13 @@ onMounted(() => {
     height: 100dvh;
     max-width: 85vw;
     z-index: 100;
+    visibility: hidden;
     transform: translateX(-100%);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
   
   .sidebar-mobile {
+    visibility: visible;
     transform: translateX(0);
     width: min(280px, 85vw) !important;
   }
@@ -398,7 +386,7 @@ onMounted(() => {
 .nav-link {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 11px;
   padding: 8px 12px;
   border-radius: 10px;
   font-size: 13px;
@@ -422,8 +410,9 @@ onMounted(() => {
 }
 
 .nav-link.active {
-  background: linear-gradient(135deg, #eef2ff, #e0e7ff);
-  color: #4f46e5;
+  background: rgb(var(--accent-50, 238 242 255));
+  font-weight: 600;
+  color: rgb(var(--accent-600, 79 70 229));
 }
 
 .nav-link.justify-center {
@@ -444,11 +433,11 @@ onMounted(() => {
 }
 
 .nav-link.active .nav-icon {
-  color: #4f46e5;
+  color: rgb(var(--accent-600, 79 70 229));
 }
 
 .nav-link:hover .nav-icon {
-  color: #4f46e5;
+  color: rgb(var(--accent-600, 79 70 229));
 }
 
 /* Language switcher inside the sidebar */
@@ -475,12 +464,12 @@ onMounted(() => {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #c7d2fe;
+  background: rgb(var(--accent-200, 199 210 254));
   border-radius: 10px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #818cf8;
+  background: rgb(var(--accent-400, 129 140 248));
 }
 
 /* Transitions */

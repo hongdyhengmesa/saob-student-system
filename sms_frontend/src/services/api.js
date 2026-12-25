@@ -73,7 +73,7 @@ api.interceptors.response.use(
     ) {
       window.dispatchEvent(
         new CustomEvent('educore:maintenance', {
-          detail: error.response.data,
+          detail: { ...error.response.data, enabled: true },
         }),
       )
     }

@@ -294,9 +294,7 @@ const routes = [
 
   },
 
-  // Compact link used by printed QR codes. Keeping the payload short makes the
-  // QR pattern much simpler to scan; the full ?class=&subjectId= form below is
-  // still supported for older codes.
+  // Class codes carry a short-lived token in the fragment. Old links prompt a rescan.
   {
     path: '/c/:classId/:subjectId?',
     name: 'check-in-compact',
@@ -332,7 +330,7 @@ const router = createRouter({
   routes,
   scrollBehavior(to) {
     // Keep anchors such as /welcome#features working.
-    if (to.hash) {
+    if (to.hash && !to.hash.startsWith('#qr=')) {
       return { el: to.hash, behavior: 'smooth' }
     }
 

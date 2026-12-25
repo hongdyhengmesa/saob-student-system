@@ -1,10 +1,11 @@
 <template>
   <header
-    class="sticky top-0 z-30 flex h-14 w-full max-w-full shrink-0 items-center gap-2 border-b border-gray-100 bg-white px-3 md:h-16 md:gap-4 md:px-6"
-    style="box-shadow:0 1px 6px rgba(0,0,0,0.04);"
+    class="sticky top-0 z-30 flex h-14 w-full max-w-full shrink-0 items-center gap-2 border-b border-slate-200 bg-white px-2 md:h-16 md:gap-3 md:px-5"
   >
     <!-- Sidebar Toggle - Mobile friendly -->
     <button
+      aria-controls="app-sidebar"
+      :aria-expanded="sidebarExpanded"
       class="btn-ghost p-1.5 md:p-2 rounded-lg hover:bg-gray-100 transition"
       @click="$emit('toggle-sidebar')"
       :aria-label="t('common.toggleSidebar')"
@@ -17,15 +18,16 @@
       <h1 class="text-sm md:text-base font-bold text-gray-900 truncate">
         {{ pageTitle }}
       </h1>
-      <p class="hidden lg:block text-xs text-gray-400 mt-0.5 truncate">
+      <p class="hidden lg:block text-xs text-slate-500 mt-0.5 truncate">
         {{ t(greetingKey(), { name: admin.name }) }}
       </p>
     </div>
 
-    <!-- SEARCH - Hidden on mobile, visible on md+ -->
-    <div class="hidden md:flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 focus-within:border-indigo-300 focus-within:ring-2 focus-within:ring-indigo-50 transition-all min-w-[200px]">
+    <!-- SEARCH - Hidden on mobile, visible on lg+ -->
+    <div class="hidden lg:flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 focus-within:border-indigo-300 focus-within:ring-2 focus-within:ring-indigo-50 transition-all min-w-[200px]">
       <MagnifyingGlassIcon class="w-4 h-4 text-gray-400" />
       <input
+        :aria-label="t('common.search')"
         v-model="search"
         class="bg-transparent border-0 outline-none text-sm text-gray-700 w-36 lg:w-48 placeholder-gray-400"
         :placeholder="t('topbar.searchPlaceholder')"
@@ -34,11 +36,11 @@
     </div>
 
     <!-- LANGUAGE -->
-    <LanguageSwitcher variant="dark" :compact="true" />
+    <div class="hidden xl:block"><LanguageSwitcher variant="dark" :compact="true" /></div>
 
     <!-- Mobile Search Button -->
     <button
-      class="md:hidden p-1.5 rounded-lg bg-gray-50 border border-gray-100 hover:bg-gray-100 transition"
+      class="grid place-items-center lg:hidden p-1.5 rounded-lg bg-gray-50 border border-gray-100 hover:bg-gray-100 transition"
       @click="showMobileSearch = true"
       :aria-label="t('common.search')"
     >
@@ -52,7 +54,7 @@
           <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-4 animate-slideUp">
             <div class="flex items-center justify-between mb-3">
               <h3 class="font-semibold text-gray-900">{{ t('common.search') }}</h3>
-              <button @click="showMobileSearch = false" class="text-gray-400 hover:text-gray-600">
+              <button :aria-label="t('common.close')" @click="showMobileSearch = false" class="text-gray-400 hover:text-gray-600">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
@@ -61,6 +63,7 @@
             <div class="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 focus-within:border-indigo-300 focus-within:ring-2 focus-within:ring-indigo-50 transition-all">
               <MagnifyingGlassIcon class="w-4 h-4 text-gray-400" />
               <input
+                :aria-label="t('common.search')"
                 v-model="search"
                 class="bg-transparent border-0 outline-none text-sm text-gray-700 flex-1 placeholder-gray-400"
                 :placeholder="t('topbar.searchPlaceholderMobile')"
@@ -70,7 +73,7 @@
             </div>
             <button
               @click="handleSearchMobile"
-              class="w-full mt-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-2 rounded-xl font-medium text-sm"
+              class="w-full mt-3 bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl font-medium text-sm"
             >
               {{ t('common.search') }}
             </button>
@@ -81,7 +84,7 @@
 
     <!-- NOTIFICATION -->
     <button
-      class="notification-toggle relative p-1.5 md:p-2 rounded-lg bg-gray-50 border border-gray-100 hover:bg-gray-100 transition-colors"
+      class="notification-toggle grid place-items-center relative p-1.5 md:p-2 rounded-lg bg-gray-50 border border-gray-100 hover:bg-gray-100 transition-colors"
       @click="toggleNotifications"
       :aria-label="t('topbar.notifications')"
     >
@@ -189,18 +192,18 @@
     <!-- PROFILE -->
     <RouterLink
       to="/settings"
-      class="flex items-center gap-1 md:gap-2 pl-1 md:pl-2"
+      :aria-label="t('topbar.pages.settings')"
+      class="hidden lg:flex items-center gap-2 pl-2"
     >
       <!-- AVATAR -->
       <div
-        class="w-8 h-8 md:w-10 md:h-10 rounded-lg md:rounded-xl flex items-center justify-center text-white text-[10px] md:text-xs font-bold shadow"
-        style="background:linear-gradient(135deg,#3b82f6,#6366f1)"
+        class="w-8 h-8 md:w-10 md:h-10 rounded-lg md:rounded-xl flex items-center justify-center text-white text-[10px] md:text-xs font-bold shadow bg-indigo-600"
       >
         {{ initials }}
       </div>
 
       <!-- INFO - Hidden on small screens -->
-      <div class="hidden lg:block">
+      <div class="hidden xl:block">
         <p class="text-sm font-semibold text-gray-800 leading-none">
           {{ truncateName(admin.name, 20) }}
         </p>
@@ -210,7 +213,7 @@
 
     <!-- LOGOUT -->
     <button
-      class="btn-ghost btn-sm text-gray-500 gap-1 flex items-center hover:text-red-500 transition p-1.5 md:p-2 rounded-lg hover:bg-red-50"
+      class="btn-ghost btn-sm text-gray-500 gap-1 !hidden xl:!flex items-center hover:text-red-500 transition p-1.5 md:p-2 rounded-lg hover:bg-red-50"
       @click="logout"
       :aria-label="t('common.logout')"
     >
@@ -269,6 +272,7 @@ import {
   getUserRoleLabel,
 } from '../utils/auth'
 
+defineProps({ sidebarExpanded: Boolean })
 defineEmits(['toggle-sidebar', 'toggle-mobile-sidebar'])
 
 const route = useRoute()
@@ -612,8 +616,8 @@ onUnmounted(() => {
 }
 
 .ann-type--info {
-  background-color: #eef2ff;
-  color: #4338ca;
+  background-color: rgb(var(--accent-50, 238 242 255));
+  color: rgb(var(--accent-700, 67 56 202));
 }
 
 .ann-type--vacation {

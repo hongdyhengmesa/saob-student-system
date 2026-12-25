@@ -3,7 +3,7 @@
     <!-- HEADER - Responsive -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 md:gap-4">
       <div>
-        <h2 class="text-xl md:text-2xl font-black bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+        <h2 class="text-xl md:text-2xl font-black text-slate-900">
           GPA Analytics
         </h2>
         <p class="text-xs md:text-sm text-gray-500 mt-0.5">
@@ -14,7 +14,7 @@
       <button
         @click="fetchAnalytics"
         :disabled="loading"
-        class="px-3 md:px-5 py-2 md:py-3 rounded-xl md:rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold shadow-lg hover:scale-105 transition disabled:opacity-50 text-sm md:text-base"
+        class="px-3 md:px-5 py-2 md:py-3 rounded-xl md:rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-sm transition disabled:opacity-50 text-sm md:text-base"
       >
         <span v-if="loading" class="flex items-center gap-2">
           <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -136,7 +136,7 @@
         <div v-for="s in subjectStats" :key="s.name" class="p-4 space-y-2 hover:bg-gray-50 transition">
           <div class="flex justify-between items-center">
             <span class="font-semibold text-gray-800 text-base">{{ s.name }}</span>
-            <span class="text-xs font-bold" :class="s.up ? 'text-green-600' : 'text-red-500'">
+            <span class="text-xs font-bold" :class="s.up ? 'text-green-700' : 'text-red-700'">
               {{ s.up ? '↑' : '↓' }} {{ s.trendVal }}
             </span>
           </div>
@@ -198,7 +198,7 @@
               <td class="px-5 py-4 font-bold text-gray-700">{{ s.top }}</td>
               <td class="px-5 py-4">{{ s.enrolled }}</td>
               <td class="px-5 py-4">
-                <span class="font-bold" :class="s.up ? 'text-green-600' : 'text-red-500'">
+                <span class="font-bold" :class="s.up ? 'text-green-700' : 'text-red-700'">
                   {{ s.up ? '↑' : '↓' }} {{ s.trendVal }}
                 </span>
               </td>
@@ -405,10 +405,10 @@ const radarData = computed(() => ({
       avgSubject('biology'),
       avgSubject('english'),
     ],
-    borderColor: '#6366f1',
+    borderColor: '#216b92',
     backgroundColor: 'rgba(99,102,241,0.15)',
     borderWidth: 2,
-    pointBackgroundColor: '#6366f1',
+    pointBackgroundColor: '#216b92',
     pointBorderColor: '#fff',
     pointRadius: 3,
     pointHoverRadius: 5,

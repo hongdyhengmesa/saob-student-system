@@ -1,29 +1,22 @@
 <template>
   <div class="space-y-5 md:space-y-6">
-    <!-- Hero header -->
-    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 p-5 text-white shadow-lg shadow-indigo-200/50 md:p-7">
-      <div class="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-white/10"></div>
-      <div class="pointer-events-none absolute -bottom-20 right-32 h-40 w-40 rounded-full bg-cyan-300/20"></div>
-
-      <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <section>
+      <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div>
-          <p class="mb-1 text-[10px] font-bold uppercase tracking-[0.22em] text-indigo-100">
-            Class Management
-          </p>
-          <h2 class="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight md:text-3xl">
-            <BuildingLibraryIcon class="h-7 w-7 text-indigo-200" />
+          <h2 class="flex items-center gap-2.5 text-xl font-bold tracking-tight text-slate-900 md:text-2xl">
+            <BuildingLibraryIcon class="h-7 w-7 text-indigo-600" />
             Classes
           </h2>
-          <p class="mt-1.5 max-w-xl text-xs text-indigo-100 md:text-sm">
+          <p class="mt-1.5 max-w-xl text-xs text-slate-600 md:text-sm">
             Manage class sections, homeroom teachers, and scheduling
-            <span class="font-semibold text-white">• {{ classes.length }} total classes</span>
+            <span class="font-semibold text-slate-700">• {{ classes.length }} total classes</span>
           </p>
         </div>
 
         <button
           v-if="canEdit"
           type="button"
-          class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-indigo-600 shadow-sm transition hover:-translate-y-px hover:bg-indigo-50"
+          class="btn-primary shrink-0"
           @click="openAddModal"
         >
           <PlusIcon class="h-4 w-4" />
@@ -33,7 +26,7 @@
     </section>
 
     <!-- Stats -->
-    <div class="grid grid-cols-2 gap-3 md:grid-cols-5">
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5">
       <div
         v-for="stat in statCards"
         :key="stat.label"

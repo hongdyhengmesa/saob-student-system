@@ -1,29 +1,21 @@
 <template>
   <div class="space-y-5 md:space-y-6">
-    <!-- Hero header -->
-    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 p-5 md:p-7 text-white shadow-lg shadow-indigo-200/50">
-      <div class="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-white/10"></div>
-      <div class="pointer-events-none absolute -bottom-20 right-32 h-40 w-40 rounded-full bg-fuchsia-400/20"></div>
-
-      <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <section>
+      <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div>
-          <p class="mb-1 text-[10px] font-bold uppercase tracking-[0.22em] text-indigo-100">
-            {{ t('students.directory') }}
-          </p>
-          <h2 class="flex items-center gap-2.5 text-2xl md:text-3xl font-extrabold tracking-tight">
-            <UsersIcon class="h-7 w-7 text-indigo-200" />
+          <h2 class="flex items-center gap-2.5 text-xl font-bold tracking-tight text-slate-900 md:text-2xl">
+            <UsersIcon class="h-7 w-7 text-indigo-600" />
             {{ t('students.title') }}
           </h2>
-          <p class="mt-1.5 max-w-xl text-xs md:text-sm text-indigo-100">
-            {{ t('students.directoryHint') }}
-            <span class="font-semibold text-white">• {{ t('students.subtitle', { count: students.length }) }}</span>
+          <p class="mt-1.5 max-w-xl text-xs md:text-sm text-slate-600">
+            {{ t('students.subtitle', { count: students.length }) }}
           </p>
         </div>
 
-        <div class="flex shrink-0 flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20"
+            class="btn-outline"
             :title="t('students.export')"
             @click="exportStudentsByGrade"
           >
@@ -35,7 +27,7 @@
             <button
               ref="credentialsButtonRef"
               type="button"
-              class="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-200/60 bg-amber-300/20 px-4 py-2.5 text-sm font-bold text-amber-50 transition hover:bg-amber-300/30"
+              class="btn-outline"
               :title="t('students.credentialsExport')"
               :aria-expanded="showCredentialsMenu"
               aria-haspopup="menu"
@@ -78,7 +70,7 @@
 
           <button
             v-if="canEdit"
-            class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-indigo-600 shadow-sm transition hover:-translate-y-px hover:bg-indigo-50"
+            class="btn-primary shrink-0"
             @click="openAddModal"
           >
             <PlusIcon class="h-4 w-4" />
@@ -1173,7 +1165,7 @@ const buildCredentialsPrintHtml = (data) => {
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      background: #4f46e5;
+      background: rgb(var(--accent-600, 79 70 229));
       color: #fff;
     }
     .toolbar button.ghost {
@@ -1665,7 +1657,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  border: 2px dashed #c7d2fe;
+  border: 2px dashed rgb(var(--accent-200, 199 210 254));
   border-radius: 1rem;
   background: linear-gradient(160deg, #f8faff, #f5f3ff);
   text-align: center;
@@ -1673,8 +1665,8 @@ onUnmounted(() => {
 }
 
 .photo-dropzone--active {
-  border-color: #4f46e5;
-  background-color: #eef2ff;
+  border-color: rgb(var(--accent-600, 79 70 229));
+  background-color: rgb(var(--accent-50, 238 242 255));
 }
 
 .segment-btn {
@@ -1692,14 +1684,14 @@ onUnmounted(() => {
 
 .segment-btn:hover {
   border-color: #a5b4fc;
-  color: #4f46e5;
+  color: rgb(var(--accent-600, 79 70 229));
 }
 
 .segment-btn--active {
-  border-color: #4f46e5;
-  background-color: #eef2ff;
-  color: #4338ca;
-  box-shadow: inset 0 0 0 1px #4f46e5;
+  border-color: rgb(var(--accent-600, 79 70 229));
+  background-color: rgb(var(--accent-50, 238 242 255));
+  color: rgb(var(--accent-700, 67 56 202));
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-600, 79 70 229));
 }
 
 .form-label.required::after {

@@ -58,12 +58,22 @@
           <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
-              class="btn btn-primary btn-sm px-5"
+              class="btn-primary min-h-11 px-5"
               :disabled="!selectedClassId || wheelStudents.length === 0 || spinning"
               @click="spin"
             >
               <SparklesIcon class="h-4 w-4" />
               {{ spinning ? t('studentSpin.spinning') : (result ? t('studentSpin.spinAgain') : t('studentSpin.spin')) }}
+            </button>
+            <button
+              type="button"
+              class="btn-outline min-h-11"
+              :aria-pressed="soundEnabled"
+              :aria-label="t('studentSpin.sound')"
+              @click="toggleSound"
+            >
+              <component :is="soundEnabled ? SpeakerWaveIcon : SpeakerXMarkIcon" class="h-5 w-5" />
+              {{ soundEnabled ? t('studentSpin.soundOn') : t('studentSpin.soundOff') }}
             </button>
           </div>
 
@@ -137,7 +147,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
-import { SparklesIcon } from '@heroicons/vue/24/outline'
+import { SparklesIcon, SpeakerWaveIcon, SpeakerXMarkIcon } from '@heroicons/vue/24/outline'
 
 import {
   getSpinClasses,
@@ -160,16 +170,28 @@ const errorMessage = ref('')
 const SPIN_DURATION_MS = 2600
 const COLORS = ['#e0e7ff', '#c7d2fe', '#ddd6fe', '#fce7f3', '#dbeafe', '#ccfbf1']
 let revealTimer = null
+const SOUND_KEY = 'educore.student-spin.sound'
+const soundEnabled = ref(localStorage.getItem(SOUND_KEY) !== 'off')
+let disposed = false
 let audioContext = null
+let output = null
 let tickTimer = null
 
 const ensureAudio = () => {
-  if (typeof window === 'undefined') return null
+  if (!soundEnabled.value || disposed) return null
   const AudioContextClass = window.AudioContext || window.webkitAudioContext
   if (!AudioContextClass) return null
 
   if (!audioContext) {
-    audioContext = new AudioContextClass()
+    try {
+      audioContext = new AudioContextClass()
+      output = audioContext.createGain()
+      output.connect(audioContext.destination)
+    } catch {
+      // A browser may restrict audio. The class draw must still work.
+      audioContext = null
+      return null
+    }
   }
 
   if (audioContext.state === 'suspended') {
@@ -179,15 +201,28 @@ const ensureAudio = () => {
   return audioContext
 }
 
+const toggleSound = () => {
+  soundEnabled.value = !soundEnabled.value
+  try {
+    localStorage.setItem(SOUND_KEY, soundEnabled.value ? 'on' : 'off')
+  } catch {
+    // The toggle still works when persistent storage is unavailable.
+  }
+  if (soundEnabled.value) ensureAudio()
+  if (output) {
+    output.gain.setTargetAtTime(soundEnabled.value ? 1 : 0, audioContext.currentTime, 0.005)
+  }
+}
+
 const playTone = ({
   frequency,
   duration = 0.06,
   volume = 0.06,
-  type = 'square',
+  type = 'sine',
   when = 0,
 }) => {
-  const ctx = ensureAudio()
-  if (!ctx) return
+  const ctx = audioContext
+  if (!soundEnabled.value || !ctx || ctx.state !== 'running') return
 
   const startAt = ctx.currentTime + when
   const oscillator = ctx.createOscillator()
@@ -196,30 +231,34 @@ const playTone = ({
   oscillator.type = type
   oscillator.frequency.setValueAtTime(frequency, startAt)
 
+  if (type === 'triangle') {
+    oscillator.frequency.exponentialRampToValueAtTime(frequency * 0.48, startAt + duration)
+  }
+
   gain.gain.setValueAtTime(0.0001, startAt)
-  gain.gain.exponentialRampToValueAtTime(volume, startAt + 0.01)
+  gain.gain.exponentialRampToValueAtTime(volume, startAt + (type === 'triangle' ? 0.002 : 0.012))
   gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration)
 
   oscillator.connect(gain)
-  gain.connect(ctx.destination)
+  gain.connect(output)
   oscillator.start(startAt)
   oscillator.stop(startAt + duration)
 }
 
 const startSpinSound = () => {
   stopSpinSound()
-  const startedAt = Date.now()
+  const startedAt = performance.now()
 
   const tick = () => {
-    const elapsed = Date.now() - startedAt
+    const elapsed = performance.now() - startedAt
     const progress = Math.min(elapsed / SPIN_DURATION_MS, 1)
-    // Ticks get slightly lower/softer as the wheel slows.
-    const frequency = 900 - progress * 350
-    const volume = 0.05 - progress * 0.02
-    playTone({ frequency, duration: 0.035, volume: Math.max(volume, 0.015), type: 'square' })
+    // Short pitched clicks spread out as the wheel slows.
+    const frequency = 1150 - progress * 430
+    const volume = 0.085 - progress * 0.025
+    playTone({ frequency, duration: 0.045, volume, type: 'triangle' })
 
     if (elapsed < SPIN_DURATION_MS - 120) {
-      const nextDelay = 70 + progress * 180
+      const nextDelay = 48 + progress * progress * 300
       tickTimer = setTimeout(tick, nextDelay)
     }
   }
@@ -235,9 +274,9 @@ const stopSpinSound = () => {
 }
 
 const playResultSound = () => {
-  playTone({ frequency: 660, duration: 0.12, volume: 0.07, type: 'sine', when: 0 })
-  playTone({ frequency: 880, duration: 0.16, volume: 0.08, type: 'sine', when: 0.1 })
-  playTone({ frequency: 1175, duration: 0.22, volume: 0.07, type: 'sine', when: 0.22 })
+  playTone({ frequency: 660, duration: 0.3, volume: 0.09 })
+  playTone({ frequency: 880, duration: 0.36, volume: 0.08, when: 0.105 })
+  playTone({ frequency: 1175, duration: 0.55, volume: 0.065, when: 0.21 })
 }
 
 const segmentAngle = computed(() =>
@@ -327,16 +366,17 @@ const spin = async () => {
   errorMessage.value = ''
   result.value = null
   spinning.value = true
-  startSpinSound()
 
   try {
     const response = await spinStudent(selectedClassId.value, previousId.value)
+    if (disposed) return
     const picked = response?.student
     const index = wheelStudents.value.findIndex(
       (student) => Number(student.id) === Number(picked?.id),
     )
 
     animateTo(index >= 0 ? index : 0)
+    startSpinSound()
 
     revealTimer = setTimeout(() => {
       stopSpinSound()
@@ -358,6 +398,7 @@ watch(selectedClassId, loadStudents)
 onMounted(loadClasses)
 
 onUnmounted(() => {
+  disposed = true
   if (revealTimer) clearTimeout(revealTimer)
   stopSpinSound()
   if (audioContext) {

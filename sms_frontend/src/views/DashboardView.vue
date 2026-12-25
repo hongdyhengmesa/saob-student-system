@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-4 md:space-y-6">
     <!-- ===================== HEADER ===================== -->
-    <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-4">
+    <div class="flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between md:gap-4">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
           <span class="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-indigo-600">
@@ -11,7 +11,7 @@
           <span class="text-[11px] text-gray-400 md:text-xs">{{ dateLabel }}</span>
         </div>
 
-        <h1 class="mt-2 text-2xl font-black tracking-tight text-gray-900 md:text-3xl">
+        <h1 class="mt-2 text-2xl font-bold tracking-tight text-gray-900 md:text-3xl">
           {{ t('dashboard.title') }}
         </h1>
         <p class="mt-1 max-w-2xl text-xs text-gray-500 md:text-sm">
@@ -28,7 +28,7 @@
         <button
           type="button"
           :disabled="loading"
-          class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-indigo-200/60 transition hover:shadow-xl hover:shadow-indigo-200/70 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+          class="btn-primary disabled:opacity-60"
           @click="fetchDashboard"
         >
           <ArrowPathIcon class="h-4 w-4" :class="{ 'animate-spin': loading }" />
@@ -43,12 +43,12 @@
       class="flex flex-col gap-3 rounded-2xl border border-red-100 bg-red-50 p-4 sm:flex-row sm:items-center sm:justify-between"
     >
       <div class="flex items-start gap-3">
-        <ExclamationCircleIcon class="mt-0.5 h-5 w-5 flex-shrink-0 text-red-500" />
+        <ExclamationCircleIcon class="mt-0.5 h-5 w-5 flex-shrink-0 text-red-700" />
         <p class="text-sm text-red-700">{{ errorMessage }}</p>
       </div>
       <button
         type="button"
-        class="inline-flex flex-shrink-0 items-center justify-center rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-bold text-red-600 transition hover:bg-red-100"
+        class="inline-flex flex-shrink-0 items-center justify-center rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-bold text-red-700 transition hover:bg-red-100"
         @click="fetchDashboard"
       >
         {{ t('dashboard.retry') }}
@@ -56,32 +56,25 @@
     </div>
 
     <!-- ===================== HERO GREETING ===================== -->
-    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 px-5 py-5 text-white shadow-xl shadow-indigo-200/50 md:rounded-3xl md:px-7 md:py-6">
-      <div class="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/10"></div>
-      <div class="pointer-events-none absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-violet-400/20"></div>
-      <div class="pointer-events-none absolute -left-8 bottom-0 h-28 w-28 rounded-full bg-white/5"></div>
-
+    <section class="rounded-2xl border border-indigo-200 bg-indigo-50 p-5 text-indigo-900 md:px-6">
       <div class="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div class="min-w-0">
-          <p class="text-[10px] font-bold uppercase tracking-[0.25em] text-white/60 md:text-[11px]">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-700 md:text-[11px]">
             {{ t('dashboard.today') }}
           </p>
           <h2 class="mt-1 text-lg font-black leading-snug md:text-2xl">
             {{ t(greetingKey(), { name: userName }) }}
           </h2>
-          <p class="mt-1 max-w-xl text-xs text-white/70 md:text-sm">
-            {{ t('dashboard.subtitle') }}
-          </p>
         </div>
 
         <div class="grid grid-cols-3 gap-2 md:gap-3">
           <div
             v-for="stat in heroStats"
             :key="stat.label"
-            class="rounded-xl bg-white/10 px-3 py-2.5 ring-1 ring-inset ring-white/15 backdrop-blur-sm md:px-4 md:py-3"
+            class="rounded-xl bg-white px-3 py-2.5 ring-1 ring-inset ring-indigo-100 md:px-4 md:py-3"
           >
             <p class="text-base font-extrabold leading-none md:text-xl">{{ stat.value }}</p>
-            <p class="mt-1 text-[9px] font-medium leading-tight text-white/70 md:text-[11px]">
+            <p class="mt-1 text-[11px] font-medium leading-snug text-slate-600 md:text-xs">
               {{ stat.label }}
             </p>
           </div>
@@ -90,7 +83,7 @@
     </section>
 
     <!-- ===================== KPI SKELETON ===================== -->
-    <div v-if="loading && !hasLoadedOnce" class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-5 xl:grid-cols-4">
+    <div v-if="loading && !hasLoadedOnce" class="grid grid-cols-2 gap-3 md:gap-5 xl:grid-cols-4">
       <div v-for="i in 4" :key="i" class="animate-pulse rounded-2xl border border-gray-100 bg-white p-5">
         <div class="h-11 w-11 rounded-xl bg-gray-100"></div>
         <div class="mt-4 h-7 w-24 rounded bg-gray-100"></div>
@@ -100,13 +93,13 @@
     </div>
 
     <!-- ===================== KPI CARDS ===================== -->
-    <div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-5 xl:grid-cols-4">
+    <div v-else class="grid grid-cols-2 gap-3 md:gap-5 xl:grid-cols-4">
       <StatCard
         :icon="UserGroupIcon"
         :value="totalStudents"
         :label="t('dashboard.stats.students.label')"
         :trend="t('dashboard.stats.students.trend')"
-        accent="#2563eb"
+        accent="#226499"
         bgLight="#eff6ff"
       />
       <StatCard
@@ -114,8 +107,8 @@
         :value="totalTeachers"
         :label="t('dashboard.stats.teachers.label')"
         :trend="t('dashboard.stats.teachers.trend')"
-        accent="#4f46e5"
-        bgLight="#eef2ff"
+        accent="#185a83"
+        bgLight="#e8f3fa"
       />
       <StatCard
         :icon="TableCellsIcon"
@@ -207,7 +200,7 @@
             </h3>
             <p class="mt-0.5 text-[11px] text-gray-400 md:text-xs">{{ t('dashboard.attendance.subtitle') }}</p>
           </div>
-          <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-600">
+          <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
             {{ t('dashboard.today') }}
           </span>
         </div>
@@ -222,7 +215,7 @@
           <div class="relative h-28 w-28 flex-shrink-0">
             <div
               class="h-full w-full rounded-full"
-              :style="{ background: `conic-gradient(#4f46e5 ${ringValue}%, #eef2ff 0)` }"
+              :style="{ background: `conic-gradient(#185a83 ${ringValue}%, #e8f3fa 0)` }"
             ></div>
             <div class="absolute inset-[9px] flex flex-col items-center justify-center rounded-full bg-white shadow-inner">
               <span class="text-2xl font-extrabold leading-none text-gray-900">{{ ringLabel }}</span>
@@ -235,15 +228,15 @@
           <div class="w-full min-w-0 flex-1">
             <div class="grid grid-cols-3 gap-2">
               <div class="rounded-xl bg-emerald-50 px-2.5 py-2.5 text-center">
-                <p class="text-lg font-extrabold leading-none text-emerald-600">{{ attendanceStats.present }}</p>
+                <p class="text-lg font-extrabold leading-none text-emerald-700">{{ attendanceStats.present }}</p>
                 <p class="mt-1 text-[9px] font-semibold text-emerald-700/70 md:text-[10px]">{{ t('dashboard.attendance.present') }}</p>
               </div>
               <div class="rounded-xl bg-amber-50 px-2.5 py-2.5 text-center">
-                <p class="text-lg font-extrabold leading-none text-amber-600">{{ attendanceStats.late }}</p>
+                <p class="text-lg font-extrabold leading-none text-amber-700">{{ attendanceStats.late }}</p>
                 <p class="mt-1 text-[9px] font-semibold text-amber-700/70 md:text-[10px]">{{ t('dashboard.attendance.late') }}</p>
               </div>
               <div class="rounded-xl bg-rose-50 px-2.5 py-2.5 text-center">
-                <p class="text-lg font-extrabold leading-none text-rose-600">{{ attendanceStats.absent }}</p>
+                <p class="text-lg font-extrabold leading-none text-rose-700">{{ attendanceStats.absent }}</p>
                 <p class="mt-1 text-[9px] font-semibold text-rose-700/70 md:text-[10px]">{{ t('dashboard.attendance.absent') }}</p>
               </div>
             </div>
@@ -302,7 +295,7 @@
       <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h3 class="flex items-center gap-2 text-base font-black text-gray-900 md:text-lg">
-            <ClipboardDocumentListIcon class="h-5 w-5 text-violet-500" />
+            <ClipboardDocumentListIcon class="h-5 w-5 text-violet-700" />
             {{ t('dashboard.assessment.title') }}
           </h3>
           <p class="mt-0.5 text-[11px] text-gray-400 md:text-xs">{{ t('dashboard.assessment.subtitle') }}</p>
@@ -315,19 +308,19 @@
 
       <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
         <div class="rounded-xl bg-violet-50 p-3">
-          <p class="text-[10px] font-bold uppercase tracking-wide text-violet-500">{{ t('dashboard.assessment.quizzes') }}</p>
+          <p class="text-[10px] font-bold uppercase tracking-wide text-violet-700">{{ t('dashboard.assessment.quizzes') }}</p>
           <p class="mt-1 text-xl font-extrabold text-gray-900">{{ assessmentOverview.totals?.quizzes ?? 0 }}</p>
         </div>
         <div class="rounded-xl bg-amber-50 p-3">
-          <p class="text-[10px] font-bold uppercase tracking-wide text-amber-600">{{ t('dashboard.assessment.exams') }}</p>
+          <p class="text-[10px] font-bold uppercase tracking-wide text-amber-700">{{ t('dashboard.assessment.exams') }}</p>
           <p class="mt-1 text-xl font-extrabold text-gray-900">{{ assessmentOverview.totals?.exams ?? 0 }}</p>
         </div>
         <div class="rounded-xl bg-emerald-50 p-3">
-          <p class="text-[10px] font-bold uppercase tracking-wide text-emerald-600">{{ t('dashboard.assessment.assignments') }}</p>
+          <p class="text-[10px] font-bold uppercase tracking-wide text-emerald-700">{{ t('dashboard.assessment.assignments') }}</p>
           <p class="mt-1 text-xl font-extrabold text-gray-900">{{ assessmentOverview.totals?.assignments ?? 0 }}</p>
         </div>
         <div class="rounded-xl bg-rose-50 p-3">
-          <p class="text-[10px] font-bold uppercase tracking-wide text-rose-600">{{ t('dashboard.assessment.pending') }}</p>
+          <p class="text-[10px] font-bold uppercase tracking-wide text-rose-700">{{ t('dashboard.assessment.pending') }}</p>
           <p class="mt-1 text-xl font-extrabold text-gray-900">{{ assessmentOverview.attempts?.pendingGrading ?? 0 }}</p>
           <p class="mt-0.5 text-[10px] text-gray-500">{{ t('dashboard.assessment.avgScore', { value: assessmentOverview.attempts?.averagePercentage ?? '—' }) }}</p>
         </div>
@@ -380,7 +373,7 @@
         <div class="mb-4 flex items-start justify-between gap-3 md:mb-5">
           <div>
             <h3 class="flex items-center gap-2 text-base font-black text-gray-900 md:text-lg">
-              <TrophyIcon class="h-5 w-5 text-amber-500" />
+              <TrophyIcon class="h-5 w-5 text-amber-700" />
               {{ t('dashboard.topStudents') }}
             </h3>
             <p class="mt-0.5 text-[11px] text-gray-400 md:text-xs">{{ t('dashboard.byAverage') }}</p>
@@ -412,7 +405,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
                 <p class="truncate text-sm font-bold text-gray-800">{{ student.name }}</p>
-                <p class="flex-shrink-0 text-sm font-extrabold text-emerald-600">{{ student.average }}%</p>
+                <p class="flex-shrink-0 text-sm font-extrabold text-emerald-700">{{ student.average }}%</p>
               </div>
               <div class="mt-1.5 flex items-center gap-2">
                 <span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-gray-400 ring-1 ring-gray-100">
@@ -420,7 +413,7 @@
                 </span>
                 <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-white ring-1 ring-gray-100">
                   <div
-                    class="h-full rounded-full bg-gradient-to-r from-indigo-400 to-violet-500 transition-all"
+                    class="h-full rounded-full bg-gradient-to-r from-indigo-400 to-indigo-600 transition-all"
                     :style="{ width: Math.min(Number(student.average) || 0, 100) + '%' }"
                   ></div>
                 </div>
@@ -669,8 +662,8 @@ onMounted(() => {
 // QUICK ACTIONS
 // ======================
 const quickActions = computed(() => [
-  { key: 'students', to: '/students', icon: UserGroupIcon, accent: '#2563eb', bg: '#eff6ff' },
-  { key: 'assessments', to: '/assessments', icon: ClipboardDocumentListIcon, accent: '#7c3aed', bg: '#f5f3ff' },
+  { key: 'students', to: '/students', icon: UserGroupIcon, accent: '#226499', bg: '#eff6ff' },
+  { key: 'assessments', to: '/assessments', icon: ClipboardDocumentListIcon, accent: '#33677f', bg: '#e9f3f7' },
   { key: 'attendance', to: '/attendance', icon: CalendarDaysIcon, accent: '#059669', bg: '#ecfdf5' },
   { key: 'scores', to: '/scores', icon: ChartBarIcon, accent: '#d97706', bg: '#fffbeb' },
 ])
@@ -784,7 +777,7 @@ const topStudents = computed(() => {
     return []
   }
 
-  const medals = ['#f59e0b', '#94a3b8', '#d97706', '#6366f1', '#8b5cf6']
+  const medals = ['#925806', '#506478', '#924820', '#185a83', '#266468']
 
   return [...unique]
     .filter((s) => s && s.average)
@@ -795,7 +788,7 @@ const topStudents = computed(() => {
       name: s.student_name || t('dashboard.unknown'),
       class: s.class_name || '—',
       average: Number(s.average) || 0,
-      medal: medals[index] || '#6366f1',
+      medal: medals[index] || '#216b92',
     }))
 })
 
@@ -809,7 +802,7 @@ const activities = computed(() => {
 
   const gradeColors = {
     A: { color: '#16a34a', soft: '#f0fdf4' },
-    B: { color: '#2563eb', soft: '#eff6ff' },
+    B: { color: '#226499', soft: '#eff6ff' },
     C: { color: '#d97706', soft: '#fffbeb' },
     D: { color: '#ea580c', soft: '#fff7ed' },
     F: { color: '#e11d48', soft: '#fff1f2' },
@@ -846,13 +839,13 @@ const lineData = computed(() => ({
     {
       label: t('dashboard.averageScore'),
       data: topStudents.value.map((s) => Number(s.average) || 0),
-      borderColor: '#6366f1',
-      backgroundColor: 'rgba(99,102,241,0.10)',
+      borderColor: '#216b92',
+      backgroundColor: 'rgba(33,107,146,0.10)',
       tension: 0.4,
       fill: true,
       pointRadius: 4,
       pointHoverRadius: 6,
-      pointBackgroundColor: '#6366f1',
+      pointBackgroundColor: '#216b92',
       pointBorderColor: '#fff',
       pointBorderWidth: 2,
       borderWidth: 3,
@@ -892,21 +885,21 @@ const lineOpts = computed(() => ({
       max: 100,
       grid: { color: '#f1f5f9', drawBorder: false },
       ticks: {
-        color: '#94a3b8',
+        color: '#526679',
         font: { size: 10 },
         stepSize: 20,
       },
       title: {
         display: true,
         text: t('dashboard.scoreAxis'),
-        color: '#94a3b8',
+        color: '#526679',
         font: { size: 10 },
       },
     },
     x: {
       grid: { display: false },
       ticks: {
-        color: '#94a3b8',
+        color: '#526679',
         font: { size: 10 },
         maxRotation: 45,
         minRotation: 35,

@@ -288,8 +288,8 @@ onBeforeUnmount(() => {
 }
 
 .lang-option.active {
-  background: #eef2ff;
-  color: #4338ca;
+  background: rgb(var(--accent-50, 238 242 255));
+  color: rgb(var(--accent-700, 67 56 202));
 }
 
 .lang-option-native {
@@ -304,13 +304,13 @@ onBeforeUnmount(() => {
 }
 
 .lang-option.active .lang-option-name {
-  color: #6366f1;
+  color: rgb(var(--accent-500, 99 102 241));
 }
 
 .lang-check {
   width: 14px;
   height: 14px;
-  color: #4f46e5;
+  color: rgb(var(--accent-600, 79 70 229));
   flex-shrink: 0;
 }
 

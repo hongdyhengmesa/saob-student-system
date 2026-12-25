@@ -1,111 +1,114 @@
 <template>
-  <Transition name="qr-fade">
-    <div
-      v-if="open"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-3 md:p-4"
-      @click.self="$emit('close')"
-    >
-      <!-- w-fit keeps the card close to the QR width; max-w keeps long titles
-           from pushing it past a phone viewport. -->
-      <div class="relative w-fit min-w-0 max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white shadow-2xl md:max-w-sm">
-        <button
-          type="button"
-          class="absolute top-1.5 right-1.5 z-10 text-gray-400 hover:text-gray-700 text-base p-0.5 leading-none"
-          :aria-label="t('common.close')"
-          @click="$emit('close')"
-        >
-          ✕
-        </button>
+  <QrDialog
+    v-if="open"
+    :title="title"
+    :subtitle="subtitle"
+    :expanded="expanded"
+    @close="$emit('close')"
+  >
+    <template #controls>
+      <button
+        type="button"
+        class="hidden h-11 w-11 shrink-0 place-items-center rounded-xl text-indigo-700 hover:bg-indigo-50 sm:grid"
+        :aria-label="expanded ? t('qr.shrink') : t('qr.expand')"
+        :title="expanded ? t('qr.shrink') : t('qr.expand')"
+        :aria-pressed="expanded"
+        @click="expanded = !expanded"
+      >
+        <i class="fas" :class="expanded ? 'fa-compress' : 'fa-expand'" aria-hidden="true"></i>
+      </button>
+    </template>
 
-        <div class="p-2">
-          <!-- Header -->
-          <div class="mb-1.5 min-w-0 pr-4 text-center">
-            <h3 class="truncate text-xs font-bold text-gray-900">
-              {{ title }}
-            </h3>
-            <p v-if="subtitle" class="text-[10px] text-gray-500 mt-0.5 truncate">
-              {{ subtitle }}
-            </p>
-          </div>
-
-          <!-- QR code -->
-          <div class="flex flex-col items-center">
-            <div class="relative rounded-lg border border-gray-200 bg-white shadow-sm leading-none">
-              <canvas ref="canvasRef" class="block h-[120px] w-[120px]" />
-              <div
-                v-if="renderError"
-                class="absolute inset-0 flex flex-col items-center justify-center gap-1 text-center text-[10px] text-gray-500"
-              >
-                <i class="fas fa-triangle-exclamation text-lg text-amber-500"></i>
-                <span>{{ renderError }}</span>
-              </div>
-            </div>
-            <p v-if="copyError" class="mt-1.5 text-[10px] font-semibold text-red-600">
-              {{ copyError }}
-            </p>
-          </div>
-
-          <!-- Footer: icon-only buttons so the card stays QR-width -->
-          <div class="flex items-center justify-center gap-1.5 mt-2 pt-2 border-t border-gray-100">
-            <button
-              type="button"
-              class="btn btn-outline btn-sm !px-2"
-              :title="copied ? t('qr.copied') : t('qr.copyLink')"
-              :aria-label="copied ? t('qr.copied') : t('qr.copyLink')"
-              @click="copyLink"
-            >
-              <i class="fas" :class="copied ? 'fa-check' : 'fa-copy'"></i>
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline btn-sm !px-2"
-              :title="t('qr.download')"
-              :aria-label="t('qr.download')"
-              @click="downloadQr"
-            >
-              <i class="fas fa-download"></i>
-            </button>
-            <button
-              type="button"
-              class="btn btn-primary btn-sm !px-2"
-              :title="t('qr.print')"
-              :aria-label="t('qr.print')"
-              @click="printQr"
-            >
-              <i class="fas fa-print"></i>
-            </button>
-          </div>
-        </div>
+    <div class="flex flex-col items-center bg-slate-50 px-4 py-5 sm:py-6">
+      <div class="qr-paper" :class="{ enlarged: expanded }">
+        <canvas ref="canvasRef" v-show="ready && value" role="img" :aria-label="title" />
+        <span v-if="pending" role="status" class="text-sm text-slate-600">
+          <i class="fas fa-spinner animate-spin mr-2"></i>{{ t('common.loading') }}
+        </span>
+        <p v-else-if="issueError || renderError" role="alert" class="p-5 text-center text-sm text-rose-700">{{ issueError || renderError }}</p>
       </div>
+      <div v-if="!student" class="mt-3 flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-1">
+        <span v-if="value" role="timer" class="text-sm font-semibold tabular-nums" :class="seconds <= 10 ? 'text-amber-800' : 'text-slate-700'">
+          {{ t('qr.refreshIn', { seconds }) }}
+        </span>
+        <button type="button" class="btn-outline text-xs" :disabled="pending" @click="$emit('refresh')">
+          <i class="fas fa-rotate-right" aria-hidden="true"></i>{{ t('qr.refresh') }}
+        </button>
+      </div>
+      <p v-if="localOnly && value" class="mt-2 text-center text-xs text-amber-800">{{ t('qr.localOnly') }}</p>
+      <p v-if="ready" class="mt-4 text-center text-sm font-medium text-slate-600">
+        {{ student ? t('qr.studentQrSubtitle') : t('qr.expiryHint') }}
+      </p>
+      <p v-if="copyError" role="alert" class="mt-2 text-sm text-rose-700">{{ copyError }}</p>
     </div>
-  </Transition>
+
+    <footer class="grid grid-cols-3 gap-2 border-t border-slate-200 p-3 sm:p-4">
+      <button
+        type="button"
+        class="qr-action btn-outline"
+        :disabled="!value"
+        @click="copyLink"
+      >
+        <i class="fas" :class="copied ? 'fa-check' : 'fa-copy'" aria-hidden="true"></i>
+        <span aria-live="polite">{{ copied ? t('qr.copied') : student ? t('qr.copyCode') : t('qr.copyLink') }}</span>
+      </button>
+      <button type="button" class="qr-action btn-primary" :disabled="!ready" @click="downloadQr">
+        <i class="fas fa-download" aria-hidden="true"></i>
+        {{ t('qr.download') }}
+      </button>
+      <button type="button" class="qr-action btn-outline" :disabled="!ready" @click="printQr">
+        <i class="fas fa-print" aria-hidden="true"></i>
+        {{ t('qr.print') }}
+      </button>
+    </footer>
+  </QrDialog>
 </template>
 
 <script>
-import { nextTick, ref, watch } from 'vue'
+import QrDialog from './QrDialog.vue'
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import QRCode from 'qrcode'
 import { t } from '../i18n'
 
 export default {
   name: 'QrModal',
+  components: { QrDialog },
   props: {
+    student: Boolean,
+    seconds: Number,
+    pending: Boolean,
+    issueError: String,
+    localOnly: Boolean,
     open: { type: Boolean, default: false },
     title: { type: String, default: '' },
     subtitle: { type: String, default: '' },
     value: { type: String, default: '' },
     fileName: { type: String, default: 'qr-code' },
   },
-  emits: ['close'],
+  emits: ['close', 'refresh'],
   setup(props) {
     const canvasRef = ref(null)
     const renderError = ref('')
     const copyError = ref('')
     const copied = ref(false)
 
+    const ready = ref(false)
+    const expanded = ref(false)
+    let copyTimer
+    onBeforeUnmount(() => clearTimeout(copyTimer))
+
     const render = async () => {
+      ready.value = false
+      if (!props.open) expanded.value = false
+      copied.value = false
+      clearTimeout(copyTimer)
       renderError.value = ''
       copyError.value = ''
-      if (!props.open || !props.value) return
+      if (!props.open) return
+      if (!props.value) {
+        if (props.student) renderError.value = t('qr.renderError')
+        return
+      }
 
       await nextTick()
       if (!canvasRef.value) return
@@ -114,11 +117,12 @@ export default {
         // Render well above the displayed size so the canvas stays crisp on
         // high-DPI screens and downloaded/printed copies scan reliably.
         await QRCode.toCanvas(canvasRef.value, props.value, {
-          width: 640,
-          margin: 2,
+          scale: 20,
+          margin: 4,
           errorCorrectionLevel: 'M',
-          color: { dark: '#1e1b4b', light: '#ffffff' },
+          color: { dark: '#0f2234', light: '#ffffff' },
         })
+        ready.value = true
       } catch (error) {
         console.error('Failed to render QR code:', error)
         renderError.value = t('qr.renderError')
@@ -133,7 +137,7 @@ export default {
       textarea.setAttribute('readonly', '')
       textarea.style.position = 'fixed'
       textarea.style.opacity = '0'
-      document.body.appendChild(textarea)
+      canvasRef.value.closest('dialog').appendChild(textarea)
       textarea.select()
 
       let succeeded = false
@@ -142,7 +146,7 @@ export default {
       } catch {
         succeeded = false
       } finally {
-        document.body.removeChild(textarea)
+        textarea.remove()
       }
       return succeeded
     }
@@ -165,10 +169,11 @@ export default {
         }
 
         copied.value = true
-        setTimeout(() => (copied.value = false), 1800)
+        clearTimeout(copyTimer)
+        copyTimer = setTimeout(() => (copied.value = false), 1800)
       } catch (error) {
         console.error('Failed to copy link:', error)
-        copyError.value = t('qr.copyError')
+        copyError.value = t(props.student ? 'qr.copyCodeError' : 'qr.copyError')
       }
     }
 
@@ -209,6 +214,7 @@ export default {
           <body>
             <h1>${escapeHtml(props.title)}</h1>
             <p>${escapeHtml(props.subtitle)}</p>
+            ${props.student ? '' : '<p>' + escapeHtml(t('qr.expiryHint')) + '</p>'}
             <img src="${image}" alt="QR code" />
           </body>
         </html>
@@ -221,6 +227,8 @@ export default {
     return {
       t,
       canvasRef,
+      expanded,
+      ready,
       renderError,
       copyError,
       copied,
@@ -233,12 +241,23 @@ export default {
 </script>
 
 <style scoped>
-.qr-fade-enter-active,
-.qr-fade-leave-active {
-  transition: opacity 0.2s ease;
+.qr-paper {
+  display: grid;
+  place-items: center;
+  width: min(100%, 19rem, max(13rem, 100dvh - 22rem));
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: white;
+  border: 1px solid #d4e0ea;
+  border-radius: 18px;
+  box-shadow: 0 4px 12px #1635500a;
 }
-.qr-fade-enter-from,
-.qr-fade-leave-to {
-  opacity: 0;
+.qr-paper.enlarged { width: min(100%, max(19rem, 100dvh - 22rem)); }
+/* The QR library sets inline dimensions for the source image. */
+.qr-paper canvas { width: 100% !important; height: auto !important; }
+.qr-action { padding: 10px 4px; font-size: 13px; min-height: 44px; }
+.qr-action:disabled { opacity: .5; }
+@media (max-width: 440px) {
+  .qr-action { flex-direction: column; gap: 5px; font-size: 12px; }
 }
 </style>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 400">
+  <defs>
+    <pattern id="windows" width="28" height="44" patternUnits="userSpaceOnUse">
+      <path fill="#b5c2ed" d="M7 34V15a7 7 0 0 1 14 0v19z"/>
+      <path stroke="#e7ecff" stroke-width="2" d="M14 8v26M7 18h14"/>
+    </pattern>
+    <g id="hall">
+      <path fill="#dce4ff" d="M0 206h308v176H0z"/>
+      <path fill="url(#windows)" d="M0 220h308v132H0z"/>
+      <path fill="#adbced" d="M-8 210l23-35h272l26 35z"/>
+      <path stroke="#f6f8ff" stroke-width="6" d="M0 212h308M0 308h308"/>
+    </g>
+    <g id="tree">
+      <path fill="currentColor" d="M0 0C-50 0-14-122 0-122S50 0 0 0"/>
+      <path fill="none" stroke="#889bdb" stroke-width="3" stroke-linecap="round" d="M0 36V-72M0-27l13-16M0-44l-9-11"/>
+    </g>
+    <path id="bird" d="M0 0q9-2 15 6Q21-5 32-5" stroke="#adbbee" fill="none" stroke-width="3" stroke-linecap="round"/>
+  </defs>
+  <circle cx="1260" cy="152" r="84" fill="#ffe8bd"/>
+  <use href="#bird" x="256" y="63"/><use href="#bird" x="305" y="91"/>
+  <use href="#bird" x="1125" y="140"/><use href="#bird" x="1170" y="110"/>
+  <path fill="#e2e8ff" d="M0 180Q260 160 572 345Q800 401 1050 270T1440 169V400H0"/>
+  <use href="#hall" x="-28"/><use href="#hall" x="1148" y="26"/>
+  <g transform="translate(110 0)">
+    <path fill="#ccd7fa" d="M0 119h88v253H0z"/>
+    <path fill="#9eafe7" d="M-8 120L44 43l52 77z"/>
+    <path stroke="#9eafe7" stroke-width="4" d="M44 13v43"/>
+    <path fill="#f3b796" d="M46 13l33 10-33 10z"/>
+    <circle cx="44" cy="162" r="29" fill="#f7f9ff" stroke="#a3b4eb" stroke-width="5"/>
+    <path stroke="#8296d8" fill="none" stroke-width="4" d="M44 143v19l13 7"/>
+    <path fill="#a5b5e8" d="M20 367v-69a24 24 0 1 1 48 0v69z"/>
+    <path stroke="#f6f8ff" stroke-width="7" d="M-5 121h98M-5 208h98"/>
+  </g>
+  <g transform="translate(1170 0)">
+    <path fill="#bac8f3" d="M0 232l100-67 100 67z"/>
+    <path stroke="#eff3ff" fill="none" stroke-width="7" d="M-4 232l104-67 104 67M0 236h200"/>
+    <circle cx="100" cy="208" r="12" fill="#eef2ff"/>
+    <path stroke="#f7f9ff" stroke-width="16" d="M16 237v118m56-118v118m56-118v118m56-118v118"/>
+  </g>
+  <g color="#bdccf8">
+    <use href="#tree" x="320" y="334"/><use href="#tree" x="1106" y="350"/>
+    <use href="#tree" x="1380" y="327"/><use href="#tree" x="70" y="345"/>
+  </g>
+  <g color="#a6b8ef">
+    <use href="#tree" transform="translate(18 341) scale(1.55)"/>
+    <use href="#tree" transform="translate(273 349) scale(1.3)"/>
+    <use href="#tree" transform="translate(1150 346) scale(1.24)"/>
+    <use href="#tree" transform="translate(1432 335) scale(1.6)"/>
+  </g>
+  <path fill="#c5d1fa" d="M0 350Q150 324 390 363T1020 368T1440 342V400H0"/>
+  <path fill="#acbdf2" d="M0 356Q148 338 498 400H0M1440 362Q1250 345 920 400H1440"/>
+</svg>

@@ -130,3 +130,43 @@ npm run build    # production build into dist/
 npm run preview  # preview the production build
 ```
 # saob-system
+
+## Attendance QR on student phones
+
+Use a school HTTPS address that both the teacher and students can reach.
+By default, Class QR uses the frontend origin in the teacher's address bar.
+If teachers use a separate internal address, set `VITE_CHECK_IN_ORIGIN` to
+the public frontend origin and rebuild. Both frontends must use the same API.
+Set `VITE_API_URL` to a reachable API and include the frontend origins in
+the backend's `CORS_ORIGIN`. The web server must serve the app on direct
+requests to `/c/<class>/<subject>`. Netlify already has this rewrite.
+
+For local testing, use a trusted network and the computer's LAN address.
+Run Vite with `npm run dev -- --host <LAN-IP>`, allow that frontend origin
+in the API, and use the computer's reachable API URL in `VITE_API_URL`.
+Open the LAN URL on the teacher's computer. A localhost link points to the
+student's own device. Use the phone's camera app to open the link. The
+in-browser scanner requires HTTPS on phones.
+
+Students submit their student code before the countdown ends. An expired
+code or a manual refresh requires another scan. Printed and downloaded class
+codes expire on the same schedule. Student ID cards remain reusable.
+
+### Temporary cross-network check-in
+
+For a short classroom test, start the local API and the Vite dev server. With
+`cloudflared` available on PATH, run `npm run qr:public` in a separate frontend
+terminal and leave it running. Wait for the public URL, then open **Class QR**
+or refresh the current code. A configured `VITE_CHECK_IN_ORIGIN` takes priority.
+The temporary URL changes on restart.
+
+The gateway serves a separate check-in build and only forwards attendance
+policy, token verification and student submission. Students can scan the
+teacher's QR with a phone camera, open the temporary URL on a computer and
+scan with its webcam, or use the teacher's **Copy link** during the 60-second
+window. Check-in traffic goes through Cloudflare. The computer hosting the
+API and gateway must stay online and awake.
+
+Stop the gateway with Ctrl+C after class. The dev app ignores the temporary
+origin if the gateway stops updating its local session file. Never point a
+public tunnel directly at the Vite server or the unrestricted school API.

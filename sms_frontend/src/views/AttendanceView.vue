@@ -16,29 +16,28 @@
         </div>
         <div>
           <h2 class="text-xl font-bold tracking-tight text-gray-900 md:text-2xl">
-            Attendance Management
+            Attendance
           </h2>
           <p class="mt-0.5 text-xs text-gray-500 md:text-sm">
-            Real-time tracking &amp; reporting
+            Select a class, subject and date to mark attendance.
           </p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
         <button v-if="canEdit" class="btn-primary shadow-btn" @click="openAddStudentModal">
           <i class="fas fa-plus text-xs"></i>
-          <span class="hidden sm:inline">Add student</span>
-          <span class="sm:hidden">Add</span>
+          Add student
         </button>
-        <button class="btn-outline" @click="openClassQr">
+        <button v-if="canEdit" class="btn-outline" @click="openClassQr">
           <i class="fas fa-qrcode"></i>
           <span class="hidden sm:inline">{{ t('qr.classQrButton') }}</span>
           <span class="sm:hidden">Class QR</span>
         </button>
-        <button class="btn-outline" @click="openScanner">
+        <button v-if="canEdit" class="btn-outline" @click="openScanner">
           <i class="fas fa-camera"></i>
           <span class="hidden sm:inline">{{ t('qr.scanQrButton') }}</span>
-          <span class="sm:hidden">Scan</span>
+          <span class="sm:hidden">Scan QR</span>
         </button>
         <button class="btn-outline" @click="exportAttendanceToExcel">
           <i class="fas fa-file-excel"></i>
@@ -56,7 +55,7 @@
         <div class="flex min-w-0 items-start gap-3">
           <div
             class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"
-            :class="scheduleBanner.isCurrent ? 'bg-emerald-100 text-emerald-600' : 'bg-indigo-100 text-indigo-600'"
+            :class="scheduleBanner.isCurrent ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-600'"
           >
             <i class="fas fa-clock text-sm"></i>
           </div>
@@ -93,9 +92,10 @@
     <section class="rounded-2xl border border-gray-200/80 bg-white shadow-sm">
       <div class="grid gap-4 p-4 md:p-5 md:grid-cols-2 xl:grid-cols-4">
         <div>
-          <label class="section-label">Class</label>
+          <label for="attendance-class" class="section-label">Class</label>
           <select
             class="filter-select w-full"
+            id="attendance-class"
             :value="currentClassId ?? ''"
             @change="selectClass(Number($event.target.value))"
           >
@@ -108,11 +108,12 @@
 
         <div>
           <div class="mb-2 flex items-center justify-between gap-2">
-            <label class="section-label !mb-0">Subject</label>
+            <label for="attendance-subject" class="section-label !mb-0">Subject</label>
             <span v-if="subjectOptions.length" class="text-[11px] text-gray-400">{{ subjectOptions.length }} subject{{ subjectOptions.length === 1 ? '' : 's' }}</span>
           </div>
           <select
             class="filter-select w-full"
+            id="attendance-subject"
             :value="currentSubjectId ?? ''"
             :disabled="!subjectOptions.length"
             @change="selectSubject(Number($event.target.value))"
@@ -122,16 +123,17 @@
               {{ subject.name }}
             </option>
           </select>
-          <p v-if="!subjectOptions.length" class="mt-1.5 text-[11px] text-amber-600">
+          <p v-if="!subjectOptions.length" class="mt-1.5 text-[11px] text-amber-700">
             No subjects assigned to this class.
           </p>
         </div>
 
         <div>
-          <label class="section-label">Date</label>
-          <div class="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 transition focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-100">
+          <label for="attendance-date" class="section-label">Date</label>
+          <div class="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2.5 transition focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-100">
             <i class="fas fa-calendar-alt text-sm text-gray-400"></i>
             <input
+              id="attendance-date"
               v-model="attendanceDate"
               type="date"
               class="w-full border-0 bg-transparent p-0 text-sm text-gray-800 outline-none focus:ring-0"
@@ -140,10 +142,11 @@
         </div>
 
         <div>
-          <label class="section-label">Search</label>
+          <label for="attendance-search" class="section-label">Search</label>
           <div class="relative">
             <i class="fas fa-search pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
             <input
+              id="attendance-search"
               v-model="searchQuery"
               type="text"
               class="filter-input w-full pl-9"
@@ -187,7 +190,7 @@
     <!-- Summary -->
     <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <div class="flex items-center gap-3 rounded-2xl border border-gray-200/80 bg-white px-4 py-3.5 shadow-sm">
-        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
           <i class="fas fa-check-circle"></i>
         </div>
         <div class="min-w-0">
@@ -196,7 +199,7 @@
         </div>
       </div>
       <div class="flex items-center gap-3 rounded-2xl border border-gray-200/80 bg-white px-4 py-3.5 shadow-sm">
-        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
           <i class="fas fa-clock"></i>
         </div>
         <div class="min-w-0">
@@ -205,7 +208,7 @@
         </div>
       </div>
       <div class="flex items-center gap-3 rounded-2xl border border-gray-200/80 bg-white px-4 py-3.5 shadow-sm">
-        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-700">
           <i class="fas fa-user-slash"></i>
         </div>
         <div class="min-w-0">
@@ -306,9 +309,9 @@
                 <span
                   class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
                   :class="student.status === 'present'
-                    ? 'bg-emerald-50 text-emerald-600'
+                    ? 'bg-emerald-50 text-emerald-700'
                     : student.status === 'late'
-                      ? 'bg-amber-50 text-amber-600'
+                      ? 'bg-amber-50 text-amber-700'
                       : 'bg-gray-100 text-gray-400'"
                   :data-tooltip="student.status === 'present' ? 'Present' : student.status === 'late' ? 'Late' : 'Absent'"
                 >
@@ -342,7 +345,7 @@
               </button>
               <button
                 class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition"
-                :class="student.status === 'absent' ? 'bg-rose-600 text-white' : 'bg-gray-100 text-gray-500 hover:bg-rose-50 hover:text-rose-600'"
+                :class="student.status === 'absent' ? 'bg-rose-600 text-white' : 'bg-gray-100 text-gray-500 hover:bg-rose-50 hover:text-rose-700'"
                 data-tooltip="Absent"
                 aria-label="Mark absent"
                 @click="markAbsent(student.id)"
@@ -414,9 +417,9 @@
                     <span
                       class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full"
                       :class="student.status === 'present'
-                        ? 'bg-emerald-50 text-emerald-600'
+                        ? 'bg-emerald-50 text-emerald-700'
                         : student.status === 'late'
-                          ? 'bg-amber-50 text-amber-600'
+                          ? 'bg-amber-50 text-amber-700'
                           : 'bg-gray-100 text-gray-400'"
                       :data-tooltip="student.status === 'present' ? 'Present' : student.status === 'late' ? 'Late' : 'Absent'"
                       :aria-label="student.status === 'present' ? 'Present' : student.status === 'late' ? 'Late' : 'Absent'"
@@ -445,7 +448,7 @@
                     <button
                       v-if="canEdit"
                       class="inline-flex h-8 w-8 items-center justify-center rounded-lg transition"
-                      :class="student.status === 'present' ? 'bg-emerald-50 text-emerald-600' : 'text-gray-400 hover:bg-emerald-50 hover:text-emerald-600'"
+                      :class="student.status === 'present' ? 'bg-emerald-50 text-emerald-700' : 'text-gray-400 hover:bg-emerald-50 hover:text-emerald-700'"
                       data-tooltip="Present"
                       aria-label="Mark present"
                       @click="markPresent(student.id)"
@@ -455,7 +458,7 @@
                     <button
                       v-if="canEdit"
                       class="inline-flex h-8 w-8 items-center justify-center rounded-lg transition"
-                      :class="student.status === 'late' ? 'bg-amber-50 text-amber-600' : 'text-gray-400 hover:bg-amber-50 hover:text-amber-600'"
+                      :class="student.status === 'late' ? 'bg-amber-50 text-amber-700' : 'text-gray-400 hover:bg-amber-50 hover:text-amber-700'"
                       data-tooltip="Late"
                       aria-label="Mark late"
                       @click="markLate(student.id)"
@@ -465,7 +468,7 @@
                     <button
                       v-if="canEdit"
                       class="inline-flex h-8 w-8 items-center justify-center rounded-lg transition"
-                      :class="student.status === 'absent' ? 'bg-rose-50 text-rose-600' : 'text-gray-400 hover:bg-rose-50 hover:text-rose-600'"
+                      :class="student.status === 'absent' ? 'bg-rose-50 text-rose-700' : 'text-gray-400 hover:bg-rose-50 hover:text-rose-700'"
                       data-tooltip="Absent"
                       aria-label="Mark absent"
                       @click="markAbsent(student.id)"
@@ -519,15 +522,21 @@
       :title="t('qr.classQrTitle')"
       :subtitle="classQrSubtitle"
       :value="classQrValue"
+      :seconds="qrSeconds"
+      :pending="qrPending"
+      :issue-error="qrError"
+      :local-only="localOnly"
+      @refresh="refreshQr"
       :file-name="`class-qr-${currentClassId || 'class'}`"
-      @close="showClassQr = false"
+      @close="closeClassQr"
     />
 
     <!-- Student QR Modal -->
     <QrModal
+      student
       :open="showStudentQr"
       :title="selectedStudent?.full_name || t('qr.studentQrTitle')"
-      :subtitle="selectedStudent?.student_code || t('qr.studentQrSubtitle')"
+      :subtitle="selectedStudent?.student_code || ''"
       :value="studentQrValue"
       :file-name="`student-qr-${selectedStudent?.student_code || 'student'}`"
       @close="showStudentQr = false"
@@ -597,15 +606,15 @@
         <div class="px-5 py-5">
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label class="field-label">Student name <span class="text-rose-500">*</span></label>
+              <label class="field-label">Student name <span class="text-rose-700">*</span></label>
               <input v-model="studentForm.name" type="text" class="form-input" placeholder="Full name" />
-              <p v-if="formErrors.name" class="mt-1 text-xs text-rose-600">{{ formErrors.name }}</p>
+              <p v-if="formErrors.name" class="mt-1 text-xs text-rose-700">{{ formErrors.name }}</p>
             </div>
 
             <div>
-              <label class="field-label">Email <span class="text-rose-500">*</span></label>
+              <label class="field-label">Email <span class="text-rose-700">*</span></label>
               <input v-model="studentForm.email" type="email" class="form-input" placeholder="student@school.com" />
-              <p v-if="formErrors.email" class="mt-1 text-xs text-rose-600">{{ formErrors.email }}</p>
+              <p v-if="formErrors.email" class="mt-1 text-xs text-rose-700">{{ formErrors.email }}</p>
             </div>
 
             <div>
@@ -627,12 +636,12 @@
             </div>
 
             <div>
-              <label class="field-label">Class <span class="text-rose-500">*</span></label>
+              <label class="field-label">Class <span class="text-rose-700">*</span></label>
               <select v-model="studentForm.class_id" class="form-input">
                 <option value="">Select class</option>
                 <option v-for="c in classOptions" :key="c.id" :value="c.id">{{ c.name }}</option>
               </select>
-              <p v-if="formErrors.class_id" class="mt-1 text-xs text-rose-600">{{ formErrors.class_id }}</p>
+              <p v-if="formErrors.class_id" class="mt-1 text-xs text-rose-700">{{ formErrors.class_id }}</p>
             </div>
 
             <div>
@@ -705,6 +714,7 @@ import { getScheduleNow } from '../services/scheduleService'
 import * as studentService from '../services/studentService'
 import * as classService from '../services/classService'
 import * as subjectService from '../services/subjectService'
+import { useClassQr } from '../composables/useClassQr'
 import QrModal from '../components/QrModal.vue'
 import QrScanner from '../components/QrScanner.vue'
 import ActionDialog from '../components/ActionDialog.vue'
@@ -1561,17 +1571,11 @@ export default {
       if (currentClassId.value) loadAttendance()
     }
 
-    // Short link = fewer QR modules = easier to scan. Labels are fetched from
-    // the server on the check-in page, so they don't need to be in the URL.
-    const classQrValue = computed(() => {
-      if (!currentClassId.value) return ''
-      const path = currentSubjectId.value
-        ? `/c/${currentClassId.value}/${currentSubjectId.value}`
-        : `/c/${currentClassId.value}`
-      return `${window.location.origin}${path}`
-    })
+    const {
+      value: classQrValue, seconds: qrSeconds, pending: qrPending,
+      error: qrError, localOnly, refresh: refreshQr,
+    } = useClassQr(showClassQr, currentClassId, currentSubjectId)
 
-    // Shown in the modal's subtitle so the compact popup stays short.
     const classQrSubtitle = computed(() =>
       [currentClassName.value, currentSubjectName.value]
         .filter(Boolean)
@@ -1588,7 +1592,16 @@ export default {
         return
       }
       if (!requireSubject()) return
+      if (!isTodaySelected()) {
+        showAlert(t('qr.todayOnly'), 'warning')
+        return
+      }
       showClassQr.value = true
+    }
+
+    const closeClassQr = () => {
+      showClassQr.value = false
+      loadAttendance()
     }
 
     const openScanner = () => {
@@ -1655,7 +1668,7 @@ export default {
           subjectId: currentSubjectId.value || undefined,
         }
 
-        const response = await attendanceAPI.checkIn(payload)
+        const response = await attendanceAPI.staffCheckIn(payload)
         const data = response.data || {}
         const name = data.student?.fullName || code
 
@@ -1800,10 +1813,11 @@ export default {
       showScanner,
       showStudentQr,
       selectedStudent,
-      classQrValue,
+      classQrValue, qrSeconds, qrPending, qrError, localOnly, refreshQr,
       classQrSubtitle,
       studentQrValue,
       openClassQr,
+      closeClassQr,
       openScanner,
       openStudentQr,
       handleScannedCode,
@@ -1818,7 +1832,7 @@ export default {
 <style scoped>
 /* Section labels */
 .section-label {
-  @apply mb-2 block text-[11px] font-bold uppercase tracking-wider text-gray-400;
+  @apply mb-2 block text-sm font-semibold text-slate-700;
 }
 
 .section-title {

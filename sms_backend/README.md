@@ -178,8 +178,8 @@ the API safely falls back to the environment flag only.
   fixed maps, never from string interpolation. `LIKE` wildcards in user input
   are escaped.
 - **Rate limits:** global ceiling of 120 requests/minute/IP; login and
-  password changes are limited to 5/minute/IP and public check-in to
-  10/minute/IP.
+  password changes are limited to 5/minute/IP. QR submissions use the global
+  limit so students on shared school Wi-Fi can check in together.
 - **Headers:** Helmet sets HSTS, `X-Content-Type-Options`,
   `X-Frame-Options` and a restrictive CSP.
 - **Links:** announcement `link_url` accepts only valid `http`/`https` URLs.
@@ -462,3 +462,19 @@ npm run db:prepare  # bootstrap schema if empty, then apply SQL migrations
 npm run migrate:indexes # apply idempotent SQL migrations only
 npm run env:check   # validate keys/values against this project
 ```
+
+## Attendance QR deployment
+
+Apply `migrations/002-attendance-qr.sql` before deploying the updated API when
+schema synchronization is disabled. The existing `npm run migrate:indexes`
+runner applies all SQL migrations using the configured database connection.
+Deploy the API and frontend together. The previous permanent class links
+prompt students to scan the current code.
+
+The teacher opens **Attendance → Class QR** for a class and subject.
+The server stores a token digest for each issuer, class and subject. Opening or
+refreshing a code replaces that row. Multiple students can use the current
+code until the server's 60-second deadline. Closing the popup stops rotation.
+The last code remains usable until its deadline. Student check-in uses the
+school's current date and attendance window. Staff scanning student cards use
+the separate authenticated endpoint.

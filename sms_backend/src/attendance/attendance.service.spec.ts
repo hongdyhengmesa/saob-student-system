@@ -1,3 +1,4 @@
+import { AttendanceQr } from './entities/attendance-qr.entity'
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { AttendanceService } from './attendance.service';
@@ -15,6 +16,7 @@ describe('AttendanceService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AttendanceService,
+        { provide: getRepositoryToken(AttendanceQr), useValue: { upsert: jest.fn(), findOneBy: jest.fn() } },
         { provide: getRepositoryToken(Attendance), useValue: {} },
         { provide: getRepositoryToken(Student), useValue: {} },
         { provide: getRepositoryToken(ClassEntity), useValue: {} },

@@ -1,3 +1,4 @@
+import { AttendanceQr } from './entities/attendance-qr.entity'
 import { Module } from '@nestjs/common'
 import { TypeOrmModule } from '@nestjs/typeorm'
 import { AttendanceController } from './attendance.controller'
@@ -13,6 +14,7 @@ import { TeacherSubject } from '../teacher-subjects/entities/teacher-subject.ent
   imports: [
     TypeOrmModule.forFeature([
       Attendance,
+      AttendanceQr,
       Student,
       ClassEntity,
       SchoolSetting,
